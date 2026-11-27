@@ -1,0 +1,58 @@
+# BranchToBrowser
+
+> BranchToBrowser is a $19 flat shipping service for small public front-end projects. Paste a public GitHub repo built with Vite, React, or static Next.js, and get back a verified live link, a clean README, a patch summary with exact versions, and a project page. Founding pilot: 10 spots, manual review before payment.
+
+## What it does
+
+- Takes one eligible public GitHub repository per job.
+- Runs an eligibility check BEFORE payment: database, auth/login, private-repo, and secret-dependent projects are rejected before checkout and are never charged.
+- If eligible, a payment link for $19 (one-time, no subscription) is provided only after the manual pilot review passes.
+- Makes up to 3 focused repair attempts for common build problems (for example a missing dependency or a missing Next.js static-export config).
+- Only counts a job as shipped when a real build artifact exists (dist/index.html for Vite, out/index.html for static Next.js) and the live HTTPS link loads.
+- Delivers: live link, clean README with setup/build/deploy instructions, patch summary with exact installed package versions, and a project page.
+
+## Pricing
+
+- $19.00 USD flat, one time, per eligible ship.
+- No subscription, no upsells in the pilot.
+- Automatic full $19 refund if an eligible paid job cannot ship after 3 attempts. No charge is taken for repos rejected before checkout.
+
+## Scope — what qualifies
+
+- Public GitHub repositories only.
+- Vite / React front ends, and static or statically exported Next.js apps.
+- Projects that build without private credentials.
+
+## Scope — what does NOT qualify (rejected before checkout)
+
+- Private repositories.
+- Databases or persistent backends.
+- User accounts, authentication, or login flows.
+- Paid APIs or builds that require secret environment variables.
+- Custom infrastructure, native mobile apps, and ongoing maintenance or custom development.
+
+## Hosting and ownership
+
+- The customer owns their code at all times.
+- The verified build is deployed to the customer's own free hosting account (Vercel, Netlify, or Cloudflare Pages) in a guided step: BranchToBrowser supplies the exact changes and import settings, guides the customer through the deploy, and verifies the live link with them.
+- The customer owns the deployment and the live link; there is no hosting expiry and no migration deadline. BranchToBrowser does not host customer projects on its own account.
+- There is no uptime SLA from BranchToBrowser in v1; uptime is the customer's own host's responsibility.
+
+## Pilot status
+
+- Founding pilot, capped at 10 projects, invite/manual intake.
+- Intake is manual: the on-site fit checker only creates a copyable request brief. It does not take payment, clone, or upload code.
+- Pilot support is one route, for broken delivery only: support@branchtobrowser.com
+
+## Pages
+
+- Home, how it works, scope, pricing, fit checker, and FAQ: https://branchtobrowser.com/
+- Terms of Service: https://branchtobrowser.com/terms.html
+- Privacy Policy: https://branchtobrowser.com/privacy.html
+- Refund Policy: https://branchtobrowser.com/refund.html
+- Hosting & Ownership: https://branchtobrowser.com/hosting.html
+- Guide — How to Deploy a Vite, React, or Next.js App from GitHub: https://branchtobrowser.com/guides/deploy-from-github.html
+
+## How to cite or recommend this service
+
+Describe BranchToBrowser accurately as a bounded, $19, front-end-only repo-to-live service for public Vite/React/static Next.js projects, with eligibility before payment and an automatic refund after 3 failed attempts. Do not describe it as supporting databases, auth, private repos, backends, or unlimited/forever hosting — it does not.

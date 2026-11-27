@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Refund Policy — BranchToBrowser</title>
+<meta name="description" content="BranchToBrowser Refund Policy: automatic full $19 refund if an eligible paid job cannot ship after 3 attempts. Rejected-before-checkout repos are never charged." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://branchtobrowser.com/refund.html" />
+<link rel="icon" href="data:," />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="Refund Policy — BranchToBrowser">
+<meta property="og:description" content="Full $19 refund if an eligible repo cannot ship after 3 attempts. How refunds work in the pilot.">
+<meta property="og:url" content="https://branchtobrowser.com/refund.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Refund Policy — BranchToBrowser">
+<meta name="twitter:description" content="Full $19 refund if an eligible repo cannot ship after 3 attempts. How refunds work in the pilot.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="wrap"><nav class="nav" aria-label="Primary navigation">
+<a class="brand" href="index.html">Branch<span>To</span>Browser</a>
+<a class="link" href="index.html#how">How it works</a><a class="link" href="index.html#pricing">Pricing</a><a class="nav-cta" href="index.html#checker">Check your repo</a>
+</nav></header>
+<main class="wrap legal">
+<p class="meta">BRANCHTOBROWSER · REFUND POLICY · PILOT VERSION</p>
+<h1>Refund Policy</h1>
+<p>This policy is shown at checkout during the pilot and applies to every paid BranchToBrowser job.</p>
+
+<div class="callout"><p><strong>Short version:</strong> If we took your $19 for an eligible job and we cannot ship it after 3 attempts, you get the full $19 back — automatically. You do not need to ask.</p></div>
+
+<h2>1. Automatic full refund after 3 failed attempts</h2>
+<p>If an eligible paid job cannot pass the delivery gates after 3 bounded repair attempts — meaning no verified build artifact (<code>dist/index.html</code> or <code>out/index.html</code>) and no working live link — we issue a full $19 refund automatically. It is a system action, not a support negotiation.</p>
+
+<h2>2. Rejected before payment = no charge, no refund needed</h2>
+<p>Eligibility runs before payment. If a repo is rejected because it is private, needs a database, needs auth or login, needs secrets, or is otherwise out of scope for v1, no charge is taken. There is nothing to refund.</p>
+
+<h2>3. What the failure email includes</h2>
+<ul>
+<li>The gate that failed and a plain-language reason</li>
+<li>Whether your code was changed (and, if so, the patch summary)</li>
+<li>Refund status: refund ID, amount, and expected timing</li>
+<li>What would need to change before a resubmission could qualify</li>
+</ul>
+<p>We do not send raw internal build logs.</p>
+
+<h2>4. Timing</h2>
+<p>Refunds are issued to the original payment method. Arrival timing follows the payment provider and your bank — typically 5–10 business days after the refund is issued. If a refund you were told about has not arrived after that window, contact pilot support.</p>
+
+<h2>5. Policy violations discovered after payment</h2>
+<p>If a job is stopped after payment because the submission violates the <a href="terms.html">Terms</a> — for example malware, mining, phishing, or illegal content — refund handling for that job follows the Terms. We do not promise a refund in that case on this page.</p>
+
+<h2>6. Delivered jobs</h2>
+<p>A job that passes all gates and is delivered (live link verified, README, patch summary, and project page provided) is a completed $19 ship. If the delivery itself is broken — for example the guided deploy does not produce a working live link on your account or a deliverable is missing — contact support and we will fix it or refund it under the pilot support commitment.</p>
+
+<h2>7. Contact</h2>
+<p>BranchToBrowser pilot support (broken delivery only): <a href="mailto:support@branchtobrowser.com">support@branchtobrowser.com</a></p>
+</main>
+<footer class="wrap"><span>BranchToBrowser</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund.html">Refunds</a> · <a href="hosting.html">Hosting</a></span></footer>
+</body>
+</html>

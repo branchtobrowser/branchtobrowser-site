@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Deploy a Vite, React, or Next.js App from GitHub — BranchToBrowser Guide</title>
+<meta name="description" content="Step-by-step guide to deploying a Vite, React, or static Next.js app from a public GitHub repo: fix the build errors that stop most vibe-coded projects, export a static build, and ship it live. Or skip the work — BranchToBrowser does it for $19 flat.">
+<link rel="canonical" href="https://branchtobrowser.com/guides/deploy-from-github.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="How to Deploy a Vite, React, or Next.js App from GitHub">
+<meta property="og:description" content="The build errors that stop most vibe-coded projects, how to fix them, and how to get a static build live — step by step.">
+<meta property="og:url" content="https://branchtobrowser.com/guides/deploy-from-github.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to Deploy a Vite, React, or Next.js App from GitHub">
+<meta name="twitter:description" content="The build errors that stop most vibe-coded projects, how to fix them, and how to get a static build live — step by step.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to deploy a Vite, React, or Next.js app from GitHub",
+  "description": "Fix the build errors that stop most small front-end projects, produce a static build, and publish it live.",
+  "totalTime": "PT30M",
+  "step": [
+    { "@type": "HowToStep", "name": "Make the production build pass locally", "text": "Run npm ci and npm run build. Fix missing dependencies (for example date-fns) by installing the exact package the import needs, then rebuild." },
+    { "@type": "HowToStep", "name": "Check the build artifact exists", "text": "A build that exits 0 is not the same as a shipped site. Confirm dist/index.html (Vite/React) or out/index.html (Next.js static export) actually exists." },
+    { "@type": "HowToStep", "name": "For Next.js, enable static export", "text": "Set output: 'export' in next.config.mjs so Next.js emits a static out/ folder instead of requiring a Node server." },
+    { "@type": "HowToStep", "name": "Publish the static folder", "text": "Deploy the dist/ or out/ folder to any static host and verify the live URL over HTTPS, not just the build log." }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">Branch<span>To</span>Browser</a>
+  <nav>
+    <a href="../index.html#checker">Fit checker</a>
+    <a href="../hosting.html">Hosting &amp; ownership</a>
+    <a href="../refund.html">Refunds</a>
+  </nav>
+</header>
+<main class="page">
+  <p class="eyebrow">Guide</p>
+  <h1>How to deploy a Vite, React, or Next.js app from GitHub</h1>
+  <p class="lede">Most vibe-coded projects don't fail at deployment — they fail at the production build. Here is the exact sequence that gets a small front-end repo live, including the three errors that stop almost everyone.</p>
+
+  <h2>Step 1 — Make the production build pass</h2>
+  <p>Clone the repo and run a clean install and build:</p>
+  <pre><code>npm ci
+npm run build</code></pre>
+  <p>The most common failure is a <strong>missing dependency</strong>: the code imports a package (a date library, an icon set, a utility) that was never saved to <code>package.json</code>. The dev server tolerated it; the production bundler won't. Install the exact package, note the version, and rebuild. Repeat until the build exits cleanly — in our pilot runs, one missing dependency is the single most frequent blocker.</p>
+
+  <h2>Step 2 — Verify the artifact, not the exit code</h2>
+  <p>A build can exit 0 and still produce nothing deployable. Always check that the output actually exists:</p>
+  <ul>
+    <li><strong>Vite / React:</strong> <code>dist/index.html</code></li>
+    <li><strong>Next.js static export:</strong> <code>out/index.html</code></li>
+  </ul>
+  <p>No artifact, no ship — regardless of what the log says.</p>
+
+  <h2>Step 3 — Next.js only: enable static export</h2>
+  <p>If your Next.js app is front-end only (no database, no auth, no API routes that need a server), set it to export a static site in <code>next.config.mjs</code>:</p>
+  <pre><code>/** @type {import('next').NextConfig} */
+const nextConfig = { output: 'export' };
+export default nextConfig;</code></pre>
+  <p>Rebuild and confirm <code>out/index.html</code> appears. If your project needs a database or logins, it is not a static ship — it needs a real hosting setup, not an export.</p>
+
+  <h2>Step 4 — Publish the static folder and verify live</h2>
+  <p>Deploy the <code>dist/</code> or <code>out/</code> folder to any static host, then open the live URL yourself over HTTPS. Check that the page renders (not a blank screen), the title is right, and there are no obvious errors. A build log is not proof — the live page is.</p>
+
+  <h2>The honest shortcut</h2>
+  <p>This is all doable yourself in about half an hour when nothing goes sideways. If you'd rather not debug someone else's build errors, <a href="../index.html">BranchToBrowser</a> does exactly this sequence for <strong>$19 flat</strong>: send a public GitHub repo, get back a verified live link, a clean README, and a patch summary with exact versions. Repos with databases, auth, or secrets are rejected <em>before</em> payment, and if an eligible repo can't ship after 3 attempts, it's a full refund. <a href="../index.html#checker">Run the 20-second fit check</a> to see if your repo qualifies.</p>
+</main>
+<footer class="site-footer">
+  <a href="../index.html">Home</a> · <a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="../refund.html">Refunds</a> · <a href="../hosting.html">Hosting &amp; ownership</a>
+</footer>
+</body>
+</html>

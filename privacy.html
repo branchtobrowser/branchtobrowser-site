@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Privacy Policy — BranchToBrowser</title>
+<meta name="description" content="BranchToBrowser Privacy Policy: what we collect (email, repo URL, project details), what we never collect (secrets, passwords, card numbers), 7-day deletion of clones and raw logs, and how data is used." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://branchtobrowser.com/privacy.html" />
+<link rel="icon" href="data:," />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="Privacy Policy — BranchToBrowser">
+<meta property="og:description" content="How BranchToBrowser handles your repo, logs, and contact details during the pilot.">
+<meta property="og:url" content="https://branchtobrowser.com/privacy.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Privacy Policy — BranchToBrowser">
+<meta name="twitter:description" content="How BranchToBrowser handles your repo, logs, and contact details during the pilot.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="wrap"><nav class="nav" aria-label="Primary navigation">
+<a class="brand" href="index.html">Branch<span>To</span>Browser</a>
+<a class="link" href="index.html#how">How it works</a><a class="link" href="index.html#pricing">Pricing</a><a class="nav-cta" href="index.html#checker">Check your repo</a>
+</nav></header>
+<main class="wrap legal">
+<p class="meta">BRANCHTOBROWSER · PRIVACY POLICY · PILOT VERSION</p>
+<h1>Privacy Policy</h1>
+<p>Plain-language pilot version. It describes what BranchToBrowser actually collects and does in v1.</p>
+
+<div class="callout"><p><strong>The fit checker runs in your browser.</strong> It does not upload, clone, or send your code anywhere. A brief is only shared if you choose to copy or download it and send it to us.</p></div>
+
+<h2>1. What we collect</h2>
+<ul>
+<li>Contact email you provide</li>
+<li>Public repo URL, project name, and one-sentence description</li>
+<li>Framework and build command, if you provide them</li>
+<li>Your confirmations (you own the repo / have permission; it contains no secrets)</li>
+<li>Job and payment state (for example: eligible, paid, delivered, refunded) — card data itself is handled by the payment provider, never by us</li>
+</ul>
+
+<h2>2. What we do not collect</h2>
+<p>Secrets, passwords, tokens, API keys, private code, and card numbers. Intake is designed to reject secret-dependent repos before checkout, and you should never send us secrets in any form.</p>
+
+<h2>3. How data is used</h2>
+<p>Only to: review eligibility, fulfil the ship, send delivery or failure emails, reconcile payment and refunds, debug eligibility and build gates, and support a broken delivery if you contact us.</p>
+
+<h2>4. Retention — 7 days for code and raw logs</h2>
+<ul>
+<li>Temporary clone and working files: deleted within 7 days after delivery or refund, whichever comes first.</li>
+<li>Raw build logs: deleted within 7 days after delivery or refund. We keep only summarised diagnostics (error class, attempt count, patch hash).</li>
+<li>Audit metadata we retain: job ID, repo URL, commit SHA, eligibility decision and reason codes, payment state, attempts summary, artifact hash, deployment provider and public URL, and refund ID if any. No secrets and no full source are retained in audit metadata.</li>
+<li>Your source code is never retained beyond the 7-day window.</li>
+</ul>
+
+<h2>5. Sharing</h2>
+<p>Only with the providers needed to run the service: a payment provider for checkout and refunds, an email provider for delivery emails, and a hosting provider for deployment. We do not sell personal data, and we do not sell data to advertisers or data brokers.</p>
+
+<h2>6. Security</h2>
+<p>Credentials for payment, email, and hosting are held outside the build worker. Build jobs do not have access to payment or email credentials, and secrets must never appear in logs.</p>
+
+<h2>7. Your rights</h2>
+<p>You may request deletion of your audit metadata where the law requires it, subject to payment and tax record retention that we must keep. Contact us via pilot support: <a href="mailto:support@branchtobrowser.com">support@branchtobrowser.com</a>.</p>
+
+<h2>8. Changes</h2>
+<p>If we make material changes to this policy, we will post the updated version on this page and update its effective date.</p>
+
+<h2>9. Contact</h2>
+<p>BranchToBrowser pilot support: <a href="mailto:support@branchtobrowser.com">support@branchtobrowser.com</a></p>
+</main>
+<footer class="wrap"><span>BranchToBrowser</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund.html">Refunds</a> · <a href="hosting.html">Hosting</a></span></footer>
+</body>
+</html>
