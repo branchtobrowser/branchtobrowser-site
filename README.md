@@ -65,3 +65,8 @@ python3 -m http.server 8899
 ## Brand note
 
 No legacy brand names are used anywhere in this folder. If the name changes again, do a repo-wide find/replace for `BranchToBrowser` / `branchtobrowser` / `branchtobrowser.com`, including `sitemap.xml`, `robots.txt`, and `llms.txt`.
+
+## Deployment
+
+This repository is connected to the Vercel project **branchtobrowser** (connected Nov 27, 2026).
+Every push to `main` triggers a production deployment to https://branchtobrowser.com automatically.
