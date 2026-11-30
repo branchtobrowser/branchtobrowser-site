@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Works Locally but Blank or Broken When Deployed? — BranchToBrowser Guide</title>
+<meta name="description" content="Your app works on localhost but the deployed site is a blank page, missing assets, or 404s on refresh? Run this checklist: wrong output directory, Vite base path, SPA fallback, filename casing, missing environment variables, asset paths.">
+<link rel="canonical" href="https://branchtobrowser.com/guides/works-locally-broken-when-deployed.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="Works Locally but Blank or Broken When Deployed?">
+<meta property="og:description" content="A practical checklist for the deployed-site failures localhost hides: output directory, base path, SPA refresh 404s, case sensitivity, env vars, and asset paths.">
+<meta property="og:url" content="https://branchtobrowser.com/guides/works-locally-broken-when-deployed.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Works Locally but Blank or Broken When Deployed?">
+<meta name="twitter:description" content="Blank page, missing CSS/JS, or 404 on refresh after deploying? The six causes, in the order to check them.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "How to fix an app that works locally but is blank or broken when deployed",
+      "description": "Check the deployed site against the six causes localhost hides: wrong publish/output directory, incorrect Vite base path for subpath hosting, missing SPA fallback for client-side routes, filename casing differences, environment variables not set on the host, and absolute vs relative asset paths.",
+      "totalTime": "PT20M",
+      "step": [
+        { "@type": "HowToStep", "name": "Confirm the host is publishing the right folder", "text": "Vite builds to dist/, static Next.js exports to out/, Create React App builds to build/. If the host's publish/output directory points anywhere else, you get a blank page or a 404 at the root." },
+        { "@type": "HowToStep", "name": "Set the Vite base path for subpath hosting", "text": "On GitHub Pages project sites and any host that serves your app from a subpath like /repo-name/, set base: '/repo-name/' in vite.config.js and rebuild, or every asset URL will 404." },
+        { "@type": "HowToStep", "name": "Add an SPA fallback for refresh 404s", "text": "If refreshing or deep-linking a client-side route returns 404, configure the host to rewrite unknown paths to index.html, or switch to HashRouter if the host offers no fallback." },
+        { "@type": "HowToStep", "name": "Check filename casing", "text": "Linux hosts are case-sensitive. An import or asset reference whose capitalization differs from the file on disk works on macOS/Windows and fails when deployed." },
+        { "@type": "HowToStep", "name": "Set environment variables on the host", "text": "Variables in a local .env file do not travel with the deploy. Add them in the host's dashboard, and remember Vite only exposes variables prefixed with VITE_ to the browser build." },
+        { "@type": "HowToStep", "name": "Check asset paths", "text": "Absolute paths like /assets/logo.png break under subpath hosting. Reference public assets with the base-aware path or import them from src so the bundler rewrites the URL." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Why is my deployed Vite site a blank white page?", "acceptedAnswer": { "@type": "Answer", "text": "The two most common causes are the host publishing the wrong folder (so index.html or its assets are missing) and a wrong base path (so the page loads but every JS/CSS asset 404s). Open the browser console and network tab on the live URL: 404s on asset files point at one of these two." } },
+        { "@type": "Question", "name": "Why does my site 404 when I refresh a page?", "acceptedAnswer": { "@type": "Answer", "text": "Client-side routers change the URL without a real page on the server. On refresh, the host looks for a file at that path, finds none, and returns 404. Configure the host to fall back to index.html for unknown paths (a rewrite/redirect rule), or use hash-based routing." } },
+        { "@type": "Question", "name": "Why does my app work locally but my API keys or config are missing when deployed?", "acceptedAnswer": { "@type": "Answer", "text": "Environment variables from your local .env are not deployed with your code. Set them in the hosting provider's dashboard. With Vite, only variables whose names start with VITE_ are embedded in the browser build." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">Branch<span>To</span>Browser</a>
+  <nav>
+    <a href="../index.html#checker">Fit checker</a>
+    <a href="../hosting.html">Hosting &amp; ownership</a>
+    <a href="../refund.html">Refunds</a>
+  </nav>
+</header>
+<main class="page">
+  <p class="eyebrow">Guide · Stuck?</p>
+  <h1>Works locally, blank or broken when deployed</h1>
+  <p class="lede">"It works on my machine" is the most common sentence in deployment. Localhost hides a whole class of problems — wrong folders, wrong paths, missing fallbacks — that only appear on a real host. Work through this checklist in order; the first item that matches your symptom is usually the fix.</p>
+
+  <h2>Before you start: look at the live site's errors</h2>
+  <p>Open the deployed URL, then open your browser's developer console and network tab and reload. What you see sorts the problem immediately:</p>
+  <ul>
+    <li><strong>404 on the page itself</strong> → wrong publish directory (Check 1).</li>
+    <li><strong>Page loads, assets (JS/CSS) 404, blank white screen</strong> → base path or asset paths (Checks 2 and 6).</li>
+    <li><strong>Home page fine, refresh or deep link 404s</strong> → SPA fallback (Check 3).</li>
+    <li><strong>Some images/files missing, rest fine</strong> → casing (Check 4).</li>
+    <li><strong>App loads but behaves like it's unconfigured</strong> → environment variables (Check 5).</li>
+  </ul>
+  <p>And if the build itself failed on the host — it never got as far as deploying — you want the other guide: <a href="vite-failed-to-resolve-import.html">Vite "failed to resolve import" fixes</a>.</p>
+
+  <h2>Check 1 — The host is publishing the wrong folder</h2>
+  <p>Static hosts publish one folder. Point it at the wrong one and you ship an empty site, a directory listing, or a 404. The correct folder depends on your stack:</p>
+  <ul>
+    <li><strong>Vite / React:</strong> <code>dist/</code></li>
+    <li><strong>Next.js static export</strong> (<code>output: 'export'</code>): <code>out/</code></li>
+    <li><strong>Create React App:</strong> <code>build/</code></li>
+  </ul>
+  <p>Set the host's <em>publish / output directory</em> to match, and confirm the folder actually contains an <code>index.html</code> after a local <code>npm run build</code>. Publishing the repo root is the classic mistake — the raw source has an <code>index.html</code> too (in Vite projects), but it references un-built source files that won't run in a browser.</p>
+
+  <h2>Check 2 — Vite base path is wrong for subpath hosting</h2>
+  <p>If your site is served from a subpath — GitHub Pages project sites are the big one (<code>username.github.io/repo-name/</code>) — Vite must know, because it writes asset URLs into the build. With the default base (<code>/</code>), the built page asks for <code>/assets/index-abc123.js</code>, which doesn't exist under your subpath, so every asset 404s and the page is blank.</p>
+  <p>Set the base in <code>vite.config.js</code> to match the subpath and rebuild:</p>
+  <pre><code>import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+  base: '/repo-name/',   // must match your repository name exactly
+})</code></pre>
+  <p>On hosts that serve from the domain root (Vercel, Netlify, Cloudflare Pages default setups), base <code>/</code> is correct — don't "fix" this one if you're not on a subpath.</p>
+
+  <h2>Check 3 — Refresh and deep links 404 (SPA routing)</h2>
+  <p>Your home page works. You click through to <code>/dashboard</code>, hit refresh — 404. Client-side routers (React Router and friends) invent URLs that have no file on the server. The first load works because the host served <code>index.html</code> and the router took over; a refresh asks the <em>server</em> for <code>/dashboard</code>, and there is no such file.</p>
+  <p>The proper fix is a host fallback — rewrite unknown paths to <code>index.html</code>:</p>
+  <ul>
+    <li><strong>Netlify:</strong> a <code>_redirects</code> file in the publish folder containing <code>/*  /index.html  200</code></li>
+    <li><strong>Vercel:</strong> handled automatically for most framework presets; otherwise add a rewrite to <code>/index.html</code> in <code>vercel.json</code></li>
+    <li><strong>Cloudflare Pages:</strong> single-page apps get the fallback automatically when no matching file exists</li>
+    <li><strong>GitHub Pages:</strong> no rewrite support — the common workarounds are a <code>404.html</code> copy of <code>index.html</code>, or switching to <code>HashRouter</code> (URLs become <code>/#/dashboard</code>, which never reach the server). HashRouter is the reliable option on Pages, at the cost of uglier URLs.</li>
+  </ul>
+
+  <h2>Check 4 — Filename casing</h2>
+  <p>macOS and Windows filesystems are case-insensitive; Linux hosts are not. If your code references <code>Logo.PNG</code> but the file is <code>logo.png</code> — or imports <code>./Header</code> when the file is <code>header.jsx</code> — it works on your machine and fails in production. Check the deployed site's network tab for the exact missing file, then compare its name in your code to the name on disk, letter for letter. (The build-time version of this bug is covered in <a href="vite-failed-to-resolve-import.html">Fix 3 of the resolve-import guide</a>.)</p>
+
+  <h2>Check 5 — Environment variables aren't set on the host</h2>
+  <p>Your local <code>.env</code> file does not deploy with your code — and shouldn't, if it holds anything sensitive. If the app loads but acts unconfigured (missing API URLs, feature flags off, blank data), the host almost certainly doesn't have the variables. Add each one in the host's dashboard under its environment variables settings, then <strong>redeploy</strong> — for front-end builds, variables are baked in at build time, so a restart alone won't pick them up.</p>
+  <p>Vite-specific rule: only variables prefixed with <code>VITE_</code> are exposed to the browser build:</p>
+  <pre><code># .env — this is visible to your app in the browser build:
+VITE_API_URL=https://api.example.com
+
+# This is NOT — no VITE_ prefix, Vite ignores it for client code:
+API_URL=https://api.example.com</code></pre>
+  <p>And a warning worth repeating: anything with a <code>VITE_</code> prefix is embedded in the shipped JavaScript where anyone can read it. Public URLs and publishable keys only — never a secret.</p>
+
+  <h2>Check 6 — Absolute vs. relative asset paths</h2>
+  <p>Hand-written absolute paths — <code>&lt;img src="/images/logo.png"&gt;</code> in your code, or files referenced from CSS — assume the site lives at the domain root. Under a subpath (see Check 2) they point at the wrong place. Two robust habits:</p>
+  <ul>
+    <li><strong>Import assets from <code>src/</code></strong> (<code>import logo from './assets/logo.png'</code>) and let the bundler generate correct URLs that respect the base path.</li>
+    <li>For files in Vite's <code>public/</code> folder, reference them with the base in mind — <code>import.meta.env.BASE_URL + 'images/logo.png'</code> — rather than a hardcoded leading slash.</li>
+  </ul>
+
+  <h2>The 60-second recap</h2>
+  <ul>
+    <li>Publish folder: <code>dist/</code> (Vite), <code>out/</code> (Next.js export), <code>build/</code> (CRA).</li>
+    <li>Subpath host? Set Vite <code>base</code> to the subpath and rebuild.</li>
+    <li>Refresh 404s? Add the host's SPA fallback (or HashRouter on GitHub Pages).</li>
+    <li>Compare filename capitalization between code and disk.</li>
+    <li>Set env vars in the host dashboard; Vite needs the <code>VITE_</code> prefix; redeploy after changing them.</li>
+    <li>Import assets instead of hardcoding absolute paths.</li>
+  </ul>
+  <p>Once the site is genuinely live, our <a href="deploy-from-github.html">deploy-from-GitHub guide</a> covers the full sequence end to end, and if you haven't picked a host yet, <a href="get-a-shareable-link-for-your-app.html">how to get a shareable link for your app</a> compares the free options.</p>
+
+  <h2>The honest shortcut</h2>
+  <p>This checklist fixes most "works locally" mysteries in one pass. If you'd rather hand the whole thing off, <a href="../index.html">BranchToBrowser</a> exists for exactly this gap between "done on my machine" and "live": send a public GitHub repo (Vite, React, or static Next.js), and for <strong>$19 flat</strong> we fix the build, verify the real artifact, and guide the deploy into your own hosting account — checking the live link together, so "deployed but blank" can't slip through. Every repo gets a manual eligibility review <em>before</em> payment — databases, auth, and secret-dependent repos are rejected up front and never charged — and if an eligible repo can't ship after 3 repair attempts, the refund is automatic and in full. See <a href="../hosting.html">Hosting &amp; ownership</a> for how the guided deploy works, and <a href="../index.html#checker">run the 20-second fit check</a> to see if your repo qualifies.</p>
+</main>
+<footer class="site-footer">
+  <a href="../index.html">Home</a> · <a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="../refund.html">Refunds</a> · <a href="../hosting.html">Hosting &amp; ownership</a>
+</footer>
+</body>
+</html>

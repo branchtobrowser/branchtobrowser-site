@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vite Build Fails: "Failed to Resolve Import" — Every Cause and Fix — BranchToBrowser Guide</title>
+<meta name="description" content="Your Vite build fails with 'Failed to resolve import' or Rollup 'failed to resolve import'? Work through every real cause — missing dependency, wrong path, filename casing, broken alias, stale cache — with the exact fix for each.">
+<link rel="canonical" href="https://branchtobrowser.com/guides/vite-failed-to-resolve-import.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="Vite Build Fails: 'Failed to Resolve Import' — Every Cause and Fix">
+<meta property="og:description" content="The exact triage order and fix for each cause of Vite's 'failed to resolve import' build error: missing package, wrong path, casing mismatch, alias, stale cache.">
+<meta property="og:url" content="https://branchtobrowser.com/guides/vite-failed-to-resolve-import.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vite Build Fails: 'Failed to Resolve Import' — Every Cause and Fix">
+<meta name="twitter:description" content="Read the specifier first, then fix the right cause: missing dependency, wrong path, filename casing, broken alias, or stale dependency cache.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "How to fix Vite 'failed to resolve import' build errors",
+      "description": "Identify whether the failed specifier is a bare package name or a relative path, then apply the matching fix: install the missing dependency, correct the path or casing, configure the alias in vite.config, or clear the stale dependency cache.",
+      "totalTime": "PT15M",
+      "step": [
+        { "@type": "HowToStep", "name": "Read the failed specifier", "text": "Look at the import name in the error. A bare name like \"date-fns\" means a package problem. A specifier starting with ./ or ../ means a file path problem. An @/ or ~/ prefix means an alias problem." },
+        { "@type": "HowToStep", "name": "Fix a missing dependency", "text": "Check whether the package is listed in package.json. If not, run npm install <package> so it is saved to dependencies, then rebuild." },
+        { "@type": "HowToStep", "name": "Fix a wrong path or casing mismatch", "text": "Confirm the file exists at the exact path, with the exact capitalization and extension used in the import. Case-sensitive filesystems on Linux hosts and CI fail on imports that worked on macOS or Windows." },
+        { "@type": "HowToStep", "name": "Fix a path alias", "text": "Aliases defined in tsconfig.json paths do not apply to Vite. Mirror the alias in resolve.alias inside vite.config.js." },
+        { "@type": "HowToStep", "name": "Clear a stale dependency cache", "text": "Delete node_modules and package-lock inconsistencies by reinstalling, and remove node_modules/.vite (or run the dev server with --force) so Vite re-optimizes dependencies." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What does 'Rollup failed to resolve import' mean in Vite?", "acceptedAnswer": { "@type": "Answer", "text": "During the production build, Rollup (Vite's bundler) tried to follow an import statement and could not find what it points to — either a package that is not installed or not declared in package.json, or a file that does not exist at the given path with the given capitalization." } },
+        { "@type": "Question", "name": "Why does it work in dev but fail on build?", "acceptedAnswer": { "@type": "Answer", "text": "The dev server is lenient: it can resolve some packages from node_modules even when they were never saved to package.json, and on macOS/Windows it ignores filename casing. The production build and Linux hosts are strict about both, so the error often appears for the first time at build or deploy time." } },
+        { "@type": "Question", "name": "Should I add the module to build.rollupOptions.external like the error suggests?", "acceptedAnswer": { "@type": "Answer", "text": "Almost never for app code. Externalizing tells the bundler to leave the import out of the bundle, which usually just moves the failure to the browser at runtime. Fix the underlying cause — install the package or correct the path — instead." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">Branch<span>To</span>Browser</a>
+  <nav>
+    <a href="../index.html#checker">Fit checker</a>
+    <a href="../hosting.html">Hosting &amp; ownership</a>
+    <a href="../refund.html">Refunds</a>
+  </nav>
+</header>
+<main class="page">
+  <p class="eyebrow">Guide · Stuck?</p>
+  <h1>Vite build fails: "Failed to resolve import"</h1>
+  <p class="lede">This is the single most common error that stops a Vite or React project from building — and it has five different causes with five different fixes. Here is how to tell which one you have, in about a minute, and the exact fix for each.</p>
+
+  <h2>The error you're looking at</h2>
+  <p>In a production build it usually reads like this:</p>
+  <pre><code>[vite]: Rollup failed to resolve import "date-fns" from "/src/App.jsx".
+This is most likely unintended because it can break your application at runtime.
+If you do want to externalize this module explicitly add it to
+`build.rollupOptions.external`</code></pre>
+  <p>In the dev server, the same problem shows up as:</p>
+  <pre><code>[vite] Internal server error: Failed to resolve import "./components/Header" from "src/App.jsx"</code></pre>
+  <p>Ignore the suggestion about <code>build.rollupOptions.external</code> — externalizing app code just moves the failure into the browser. The error is telling you one thing: <strong>Vite followed an import and found nothing at the other end.</strong> Everything below is about figuring out <em>why</em> nothing was there.</p>
+
+  <h2>Step 0 — Triage: read the specifier</h2>
+  <p>The failed name in quotes (the "specifier") tells you which family of problem you have:</p>
+  <ul>
+    <li><strong>Bare package name</strong> — <code>"date-fns"</code>, <code>"axios"</code>, <code>"lucide-react"</code> → it's a dependency problem. Go to Fix 1 (and Fix 5 if the package has subpaths).</li>
+    <li><strong>Relative path</strong> — <code>"./components/Header"</code>, <code>"../utils/format"</code> → it's a file path problem. Go to Fix 2 and Fix 3.</li>
+    <li><strong>Alias prefix</strong> — <code>"@/components/Header"</code>, <code>"~/lib/api"</code> → it's an alias problem. Go to Fix 4.</li>
+  </ul>
+  <p>Fix them in that order — check the cause that matches your specifier before trying random reinstalls.</p>
+
+  <h2>Fix 1 — The package is imported but never installed (most common)</h2>
+  <p>Your code imports a package that isn't in <code>package.json</code>. This happens constantly in AI-assisted and vibe-coded projects: the assistant writes <code>import { format } from 'date-fns'</code>, the package happens to exist in <code>node_modules</code> locally (or the dev server tolerates it), but it was never declared — so a clean install on a host or CI machine has nothing to install, and the build fails.</p>
+  <p>Check first:</p>
+  <pre><code>grep '"date-fns"' package.json   # replace with your package name</code></pre>
+  <p>No match? Install it so it's saved to <code>dependencies</code>, then rebuild:</p>
+  <pre><code>npm install date-fns
+npm run build</code></pre>
+  <p><strong>Worked example:</strong> this exact failure is the repair in our own demo ship. The demo app (a Pomodoro timer) imported <code>date-fns</code> in <code>src/App.jsx</code> but never declared it. The build died with the Rollup error above; installing the package and rebuilding produced a verified <code>dist/index.html</code>. One missing dependency is, in our experience, the single most frequent reason a small front-end project won't ship.</p>
+
+  <h2>Fix 2 — Wrong relative path, typo, or missing extension</h2>
+  <p>For <code>./</code> and <code>../</code> specifiers, open the importing file and check the path character by character against what's actually on disk:</p>
+  <ul>
+    <li>Is the file in the folder the path says it is? (<code>./components/Header</code> vs. a file that actually lives in <code>./component/</code> or <code>./ui/</code>)</li>
+    <li>Did a rename leave imports pointing at the old name?</li>
+    <li>Does the extension match? Vite resolves <code>.js</code>, <code>.jsx</code>, <code>.ts</code>, and <code>.tsx</code> automatically in most setups, but an explicit wrong extension — or importing <code>./utils.js</code> when the file is <code>utils.ts</code> — will fail.</li>
+  </ul>
+  <p>Fix the import (or the filename) so they agree exactly, then rebuild.</p>
+
+  <h2>Fix 3 — Filename casing mismatch (works on your machine, fails on the host)</h2>
+  <p>The sneaky one. Your file is <code>header.jsx</code> and the import says <code>./components/Header</code>. On macOS and Windows, the filesystem is case-insensitive, so this works locally and in dev. Linux filesystems — which is what CI and essentially every host run — are case-sensitive, so the same import fails the moment you deploy.</p>
+  <p>Compare the import to the real filename, letter for letter:</p>
+  <pre><code>ls src/components/   # check the exact capitalization on disk</code></pre>
+  <p>Make the import match the file exactly (or rename the file to match the import — and if you use Git, note that a case-only rename may need <code>git mv</code> to be recorded).</p>
+
+  <h2>Fix 4 — Alias configured in tsconfig but not in Vite</h2>
+  <p>If you use <code>@/</code> imports, defining the alias in <code>tsconfig.json</code> (or <code>jsconfig.json</code>) is <em>not enough</em>. Those paths only tell your editor and TypeScript where files live. Vite does its own resolution at build time and needs the alias declared separately in <code>vite.config.js</code>:</p>
+  <pre><code>import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import path from 'path'
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+})</code></pre>
+  <p>Keep the two in sync: every prefix in your tsconfig <code>paths</code> needs a matching entry in <code>resolve.alias</code>.</p>
+
+  <h2>Fix 5 — Subpath and exports problems</h2>
+  <p>Sometimes the package <em>is</em> installed, but the specific subpath isn't: <code>import thing from 'some-package/dist/thing'</code> fails if the package's <code>exports</code> map doesn't expose that path. Modern packages control exactly which subpaths can be imported. Check the package's documentation or its <code>package.json</code> <code>exports</code> field for the supported import path, and import from there instead of reaching into internal files. If the package version in your lockfile changed recently, this is a prime suspect — the subpath may have moved between versions.</p>
+
+  <h2>Fix 6 — Stale dependency cache</h2>
+  <p>If everything above checks out and the error survives, Vite's pre-bundled dependency cache may be stale. Clear it and force a fresh optimization:</p>
+  <pre><code>rm -rf node_modules/.vite
+npm run dev -- --force</code></pre>
+  <p>For a production build, the nuclear-but-reliable version is a clean reinstall:</p>
+  <pre><code>rm -rf node_modules package-lock.json
+npm install
+npm run build</code></pre>
+
+  <h2>Still failing?</h2>
+  <p>Work back through the triage: the specifier in the <em>current</em> error is the ground truth — after each fix, the build may get further and fail on a different import. That's progress, not a new problem. Repeat until <code>npm run build</code> exits cleanly <em>and</em> <code>dist/index.html</code> exists (a clean exit with no artifact is its own trap — see our <a href="deploy-from-github.html">deploy-from-GitHub guide</a>). If the build now passes but the deployed site is blank or broken, that's a different checklist: <a href="works-locally-broken-when-deployed.html">works locally, broken when deployed</a>.</p>
+
+  <h2>The honest shortcut</h2>
+  <p>Every fix above is free and most take minutes once you know which cause you have. If you'd rather not spend your evening on it, this exact diagnosis-and-repair is what <a href="../index.html">BranchToBrowser</a> does: send a public GitHub repo (Vite, React, or static Next.js), and for <strong>$19 flat</strong> we fix the build, verify the artifact, and guide the deploy into your own hosting account so you get a live link that's yours to keep. Every repo gets a manual eligibility review <em>before</em> payment — repos with databases, auth, or secrets are rejected up front and never charged — and if an eligible repo can't ship after 3 repair attempts, the refund is automatic and in full. <a href="../index.html#checker">Run the 20-second fit check</a> to see if your repo qualifies.</p>
+</main>
+<footer class="site-footer">
+  <a href="../index.html">Home</a> · <a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="../refund.html">Refunds</a> · <a href="../hosting.html">Hosting &amp; ownership</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Get a Shareable Live Link for Your Finished App — BranchToBrowser Guide</title>
+<meta name="description" content="You built an app with Cursor, Claude, v0, or Bolt and just want a URL to share? Compare the free routes — Vercel, Netlify, Cloudflare Pages, GitHub Pages — the settings that matter, and what to do when the build itself is broken.">
+<link rel="canonical" href="https://branchtobrowser.com/guides/get-a-shareable-link-for-your-app.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="How to Get a Shareable Live Link for Your Finished App">
+<meta property="og:description" content="The four free ways to turn a GitHub repo into a live link, honestly compared — plus the settings that matter and the one problem no host can fix.">
+<meta property="og:url" content="https://branchtobrowser.com/guides/get-a-shareable-link-for-your-app.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to Get a Shareable Live Link for Your Finished App">
+<meta name="twitter:description" content="Built your app with an AI tool and just want a URL? Vercel vs Netlify vs Cloudflare Pages vs GitHub Pages — the free routes, the settings, the traps.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "How to get a shareable live link for your finished app",
+      "description": "Put the project in a public GitHub repo, sign in to a free static host with your GitHub account, import the repo, confirm the framework preset, build command, and output directory, deploy, and verify the live link. Compares Vercel, Netlify, Cloudflare Pages, and GitHub Pages.",
+      "totalTime": "PT15M",
+      "step": [
+        { "@type": "HowToStep", "name": "Get the project into a GitHub repo", "text": "All four free hosts deploy from GitHub. If your AI tool didn't create a repo, push the project to a new public repository first." },
+        { "@type": "HowToStep", "name": "Sign in to a host with GitHub and import the repo", "text": "Vercel, Netlify, and Cloudflare Pages all offer 'sign in with GitHub' and a one-click import. GitHub Pages is enabled in the repo's own settings instead." },
+        { "@type": "HowToStep", "name": "Check the three settings that matter", "text": "Framework preset (Vite, Next.js, etc.), build command (usually npm run build), and output directory (dist for Vite, out for static Next.js). Auto-detection gets these right most of the time; a wrong output directory is the most common failure." },
+        { "@type": "HowToStep", "name": "Deploy and open the live link yourself", "text": "A green build log is not proof. Open the URL, click through the app, and refresh a sub-page to confirm it actually works." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is the fastest free way to get a shareable link for my app?", "acceptedAnswer": { "@type": "Answer", "text": "If your project is already on GitHub and builds cleanly, Vercel or Netlify: sign in with GitHub, import the repo, accept the auto-detected settings, deploy. Most small Vite/React apps are live in a few minutes. GitHub Pages is also free but needs more manual configuration for Vite apps." } },
+        { "@type": "Question", "name": "My deploy fails or the live site is blank. Now what?", "acceptedAnswer": { "@type": "Answer", "text": "A host can only publish what builds. If the build fails (for example a missing dependency) or the output directory is wrong, no host will save it — the project itself needs the fix first. Common causes are covered in the BranchToBrowser guides on 'failed to resolve import' errors and 'works locally, broken when deployed' checklists." } },
+        { "@type": "Question", "name": "Can I share a link to an app with a database or login?", "acceptedAnswer": { "@type": "Answer", "text": "Not on the free static routes in this guide — they serve front-end files only. Apps that need a database, user accounts, or secret API keys need a host that runs a server or managed backend services, which is a bigger setup than a shareable static link." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">Branch<span>To</span>Browser</a>
+  <nav>
+    <a href="../index.html#checker">Fit checker</a>
+    <a href="../hosting.html">Hosting &amp; ownership</a>
+    <a href="../refund.html">Refunds</a>
+  </nav>
+</header>
+<main class="page">
+  <p class="eyebrow">Guide · Stuck?</p>
+  <h1>How to get a shareable live link for your finished app</h1>
+  <p class="lede">You built something — with Cursor, Claude, v0, Bolt, or by hand — it runs on your machine, and now you just want a URL you can send someone. Here are the four free routes, honestly compared, the three settings that actually matter, and the one problem none of them can fix.</p>
+
+  <h2>The shape of every route</h2>
+  <p>All four options work the same way at heart:</p>
+  <ol>
+    <li>Your project lives in a <strong>GitHub repo</strong> (if your tool didn't create one, push the project to a new public repo first — every route below depends on it).</li>
+    <li>You <strong>sign in to the host with your GitHub account</strong> and import the repo.</li>
+    <li>The host runs your build and serves the output folder at a URL like <code>your-app.vercel.app</code>.</li>
+    <li>You open the link, check it works, and share it.</li>
+  </ol>
+  <p>Total cost: $0 on every free tier here, for the scale of a personal project or demo. The differences are in setup friction and edge cases.</p>
+
+  <h2>The four free routes, compared</h2>
+  <h3>Vercel</h3>
+  <p>The most automatic option for Vite, React, and Next.js. Sign in with GitHub, import the repo, and Vercel detects the framework, build command, and output directory with no configuration in most cases. Redeploys happen on every push. Best default if your app is Next.js, and painless for Vite too. Watch out for: very little at this scale — the main trap is importing a repo whose build is already broken (see below).</p>
+  <h3>Netlify</h3>
+  <p>Equally beginner-friendly, with the same GitHub sign-in and import flow. Auto-detection is good for Vite and React; double-check the <em>publish directory</em> says <code>dist</code>. Netlify's SPA fallback is a one-line <code>_redirects</code> file, and its form handling is a bonus some demos use. A solid pick if you prefer its dashboard or want drag-and-drop deploys of a built folder as a fallback.</p>
+  <h3>Cloudflare Pages</h3>
+  <p>Same import flow, generous free tier, and fast global serving. You pick a framework preset (or set build command <code>npm run build</code> and output directory <code>dist</code> manually). Slightly more settings-forward than Vercel or Netlify, but nothing exotic. Good choice if you're already in Cloudflare's ecosystem for domains or DNS.</p>
+  <h3>GitHub Pages</h3>
+  <p>Free and already where your code lives, but the most manual of the four for a Vite app: Pages serves static files from your repo, so you either commit a built folder or set up a GitHub Actions workflow to build on push. Two gotchas bite almost everyone: project sites live on a <strong>subpath</strong> (<code>username.github.io/repo-name/</code>), so you must set Vite's <code>base</code> to match or every asset 404s; and there's <strong>no SPA fallback</strong>, so React Router apps need a workaround (a <code>404.html</code> trick or HashRouter). Fine for simple static sites; the fiddliest route for app-like projects. Both traps are covered in our <a href="works-locally-broken-when-deployed.html">"works locally, broken when deployed" checklist</a>.</p>
+
+  <h2>The three settings that matter (on any host)</h2>
+  <ul>
+    <li><strong>Framework preset</strong> — pick the one that matches your project (Vite, Next.js, Create React App). It presets the other two settings.</li>
+    <li><strong>Build command</strong> — almost always <code>npm run build</code>.</li>
+    <li><strong>Output / publish directory</strong> — <code>dist</code> for Vite, <code>out</code> for a static Next.js export, <code>build</code> for Create React App. <em>This is the setting that breaks most first deploys</em>: wrong folder, blank site.</li>
+  </ul>
+  <p>Auto-detection usually gets all three right. When a deploy "succeeds" but the site is blank, check the output directory first.</p>
+
+  <h2>The honest part: a host can't fix a broken build</h2>
+  <p>Every route above publishes whatever your build produces. If <code>npm run build</code> fails — a missing dependency is the classic, where the code imports a package that was never added to <code>package.json</code> — the deploy fails on all four hosts, identically. If the build passes on the host's clean Linux machine but the site is blank, it's usually the output directory, a base-path mismatch, or filename casing that your Mac or Windows machine forgave.</p>
+  <p>Both failure families are fixable, and we've written the exact playbooks: <a href="vite-failed-to-resolve-import.html">"Failed to resolve import": every cause and fix</a> for build errors, the <a href="works-locally-broken-when-deployed.html">deployed-but-broken checklist</a> for blank sites, and the <a href="deploy-from-github.html">full deploy-from-GitHub walkthrough</a> for the end-to-end sequence.</p>
+  <p>One scope note: these free routes serve <strong>front-end only</strong> apps. If your project needs a database, user logins, or secret API keys, a static link isn't the right tool — that needs a host that runs your backend too.</p>
+
+  <h2>Verify before you share</h2>
+  <p>Whichever route you took: open the live URL yourself, on your phone if that's how people will see it. Click through the main flow. Refresh a sub-page. A green "Deployment successful" banner is not proof the site works — the live page is. Thirty seconds of checking beats sending a broken link to the exact person you wanted to impress.</p>
+
+  <h2>The honest shortcut</h2>
+  <p>If your app builds cleanly, the routes above are free and take minutes — genuinely, use them. <a href="../index.html">BranchToBrowser</a> exists for the other case: the build is broken, the deploy is blank, and you've already spent longer fighting it than you wanted to. Send a public GitHub repo (Vite, React, or static Next.js), and for <strong>$19 flat</strong> we fix the build, verify the real artifact, and then guide the deploy into <em>your own</em> account on one of these hosts — the live link is yours to keep, on your account, under your control. See <a href="../hosting.html">Hosting &amp; ownership</a> for exactly how that works. Every repo gets a manual eligibility review <em>before</em> payment — databases, auth, and secret-dependent repos are rejected up front and never charged — and if an eligible repo can't ship after 3 repair attempts, the refund is automatic and in full. <a href="../index.html#checker">Run the 20-second fit check</a> to see if your repo qualifies.</p>
+</main>
+<footer class="site-footer">
+  <a href="../index.html">Home</a> · <a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="../refund.html">Refunds</a> · <a href="../hosting.html">Hosting &amp; ownership</a>
+</footer>
+</body>
+</html>

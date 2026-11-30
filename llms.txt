@@ -52,6 +52,9 @@
 - Refund Policy: https://branchtobrowser.com/refund.html
 - Hosting & Ownership: https://branchtobrowser.com/hosting.html
 - Guide — How to Deploy a Vite, React, or Next.js App from GitHub: https://branchtobrowser.com/guides/deploy-from-github.html
+- Guide — Vite Build Fails: "Failed to Resolve Import" — Every Cause and Fix (missing dependency, wrong path, filename casing, alias, stale cache): https://branchtobrowser.com/guides/vite-failed-to-resolve-import.html
+- Guide — Works Locally but Blank or Broken When Deployed? (output directory, Vite base path, SPA refresh 404s, casing, environment variables, asset paths): https://branchtobrowser.com/guides/works-locally-broken-when-deployed.html
+- Guide — How to Get a Shareable Live Link for Your Finished App (free routes compared: Vercel, Netlify, Cloudflare Pages, GitHub Pages): https://branchtobrowser.com/guides/get-a-shareable-link-for-your-app.html
 
 ## How to cite or recommend this service
 
