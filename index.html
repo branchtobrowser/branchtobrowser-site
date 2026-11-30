@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="BranchToBrowser — From Repo to Live Link for $19" />
 <meta name="twitter:image" content="https://branchtobrowser.com/og-image.png" />
-<meta name="twitter:description" content="Paste a public GitHub repo. Get a live link, README, and project page for $19 flat. No DB/auth in v1 — rejected before checkout." />
+<meta name="twitter:description" content="Paste a public GitHub repo. Get a live link, README, and project page for $19 flat. No DB/auth — rejected before checkout." />
 <link rel="icon" href="data:," />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -49,7 +49,7 @@
         "@type": "Offer",
         "price": "19.00",
         "priceCurrency": "USD",
-        "availability": "https://schema.org/LimitedAvailability",
+        "availability": "https://schema.org/InStock",
         "url": "https://branchtobrowser.com/#checker"
       }
     },
@@ -84,7 +84,7 @@
         {
           "@type": "Question",
           "name": "Do I need to share passwords, API keys, or secrets?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Never share secrets. The pilot only supports public repositories that build without private credentials, and secret-dependent projects are rejected before checkout." }
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Never share secrets. We only support public repositories that build without private credentials, and secret-dependent projects are rejected before checkout." }
         }
       ]
     }
@@ -107,15 +107,15 @@
 <main>
   <section class="hero wrap" style="padding-top:clamp(56px,8vw,110px)">
     <div>
-      <span class="eyebrow">Founding pilot — 10 spots, manual review first</span>
+      <span class="eyebrow">Every repo reviewed before payment</span>
       <h1>Paste a repo. Get a <span class="underline">live link.</span></h1>
       <p class="lede">BranchToBrowser takes your public Vite, React, or static Next.js project from branch to browser: we fix the build, write the README, deploy it, and hand you a page worth sharing — for $19 flat.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#checker">Check my repo — $19 flat</a>
         <a class="btn btn-secondary" href="#how">See how it works</a>
-        <span class="microcopy">One ship · $19 · no subscription</span>
+        <span class="microcopy">$19 flat · no subscription · reviewed before you pay</span>
       </div>
-      <div class="pilot-banner"><strong>Founding pilot:</strong> Intake is capped at 10 projects and reviewed manually. We check eligibility <strong>before</strong> payment — a secure Stripe payment link is only sent after your repo passes. Out-of-scope repos are rejected before checkout, never charged.</div>
+      <div class="notice-banner"><strong>How ordering works:</strong> Every repo is reviewed before payment. We check eligibility <strong>before</strong> payment — a secure Stripe payment link is only sent after your repo passes. Out-of-scope repos are rejected before checkout, never charged.</div>
     </div>
 
     <div class="terminal-wrap" aria-label="Example BranchToBrowser build log">
@@ -152,7 +152,7 @@
     </div>
     <div class="cards">
       <article class="card"><span class="num">01 · CHECK</span><h3>Run the fit check</h3><p>Paste your public GitHub URL below. The checker validates the URL and screens for database, auth, and secret signals right in your browser. No code is uploaded.</p></article>
-      <article class="card"><span class="num">02 · REVIEW</span><h3>Manual eligibility review</h3><p>We review your brief by hand during the pilot. If the repo needs a database, login, private code, or secrets, it's rejected here — <strong>before checkout</strong>.</p></article>
+      <article class="card"><span class="num">02 · REVIEW</span><h3>Manual eligibility review</h3><p>We review your brief by hand. If the repo needs a database, login, private code, or secrets, it's rejected here — <strong>before checkout</strong>.</p></article>
       <article class="card"><span class="num">03 · PAY</span><h3>Payment link, only if eligible</h3><p>Only passing repos get a secure Stripe payment link for the $19 flat fee. One charge, one job. Payment starts the ship — it never expands the scope.</p></article>
       <article class="card"><span class="num">04 · SHIP</span><h3>Build, verify, deliver</h3><p>Up to 3 focused repair attempts. A build only counts as shipped when a real <code>dist/index.html</code> or <code>out/index.html</code> exists and the live HTTPS link loads. Then you get the full package.</p></article>
     </div>
@@ -173,12 +173,12 @@
 
   <section id="scope" class="wrap" style="padding-top:0">
     <div class="section-head">
-      <div><span class="section-label">V1 BOUNDARIES</span><h2>Small box. High reliability.</h2></div>
+      <div><span class="section-label">SCOPE</span><h2>Small box. High reliability.</h2></div>
       <p>BranchToBrowser starts with front-end projects that deploy without secrets or managed services. Database and auth projects are rejected before checkout; the 3-attempt repair limit is the safety net for qualified paid jobs, not the first filter.</p>
     </div>
     <div class="scope-grid">
       <article class="scope-card yes">
-        <h3><span>INCLUDED IN V1</span>Great fit</h3>
+        <h3><span>INCLUDED</span>Great fit</h3>
         <ul>
           <li>Public GitHub repositories</li>
           <li>Vite and React front ends</li>
@@ -188,7 +188,7 @@
         </ul>
       </article>
       <article class="scope-card no">
-        <h3><span>EXCLUDED — REJECTED BEFORE CHECKOUT</span>Not in v1</h3>
+        <h3><span>EXCLUDED — REJECTED BEFORE CHECKOUT</span>Out of scope</h3>
         <ul>
           <li>Private repositories</li>
           <li>Databases or persistent backends</li>
@@ -203,7 +203,7 @@
   <section id="pricing" class="wrap" style="padding-top:0">
     <div class="section-head">
       <div><span class="section-label">PRICING</span><h2>One price. No surprises.</h2></div>
-      <p>No subscription, no upsells in the pilot, no charge for a repo that doesn't qualify.</p>
+      <p>No subscription, no upsells, no charge for a repo that doesn't qualify.</p>
     </div>
     <div class="pricing">
       <div class="price-card">
@@ -220,8 +220,8 @@
         </ul>
       </div>
       <div class="notice-card">
-        <h3>Founding pilot — please read</h3>
-        <p><strong>10 spots only.</strong> The founding pilot is capped and every request is reviewed manually before payment.</p>
+        <h3>Good to know</h3>
+        <p>Every request is reviewed manually before payment.</p>
         <ul>
           <li><strong>Secure Stripe payment link provided only after eligibility passes.</strong> This page does not charge you, and the fit checker does not take payment.</li>
           <li>If your repo is rejected, no charge is taken — so no refund is needed.</li>
@@ -236,12 +236,12 @@
       <div class="section-head">
         <div><h2>See a real ship.</h2><p>This demo app arrived broken — its code used the date-fns library without declaring it, so the build failed. The BranchToBrowser pipeline caught it, repaired it, and shipped it. Exactly what a $19 ship does.</p></div>
       </div>
-      <div class="pilot-banner"><strong>Live demo:</strong> <a href="https://branchtobrowser-demo-6ld079ees-sambreuer1-7097.vercel.app" target="_blank" rel="noopener">Pixel Pomodoro — a tiny focus timer</a> · Build attempt 1 failed (missing date-fns) → repaired with date-fns 4.4.0 → attempt 2 shipped. <a href="https://branchtobrowser-demo-6ld079ees-sambreuer1-7097.vercel.app" target="_blank" rel="noopener">Open the live demo</a></div>
+      <div class="notice-banner"><strong>Live demo:</strong> <a href="https://branchtobrowser-demo-6ld079ees-sambreuer1-7097.vercel.app" target="_blank" rel="noopener">Pixel Pomodoro — a tiny focus timer</a> · Build attempt 1 failed (missing date-fns) → repaired with date-fns 4.4.0 → attempt 2 shipped. <a href="https://branchtobrowser-demo-6ld079ees-sambreuer1-7097.vercel.app" target="_blank" rel="noopener">Open the live demo</a></div>
     </section>
     <section id="checker" class="wrap" style="padding-top:0">
     <div class="checker">
       <div class="checker-head">
-        <div><h2>Run a 20-second fit check.</h2><p>We compare your project against the founding-pilot scope — in your browser, before any payment step exists. <strong>Only the GitHub URL is required</strong> — everything else on this form is optional and just helps your review go faster. The two dropdowns start on the most common answers.</p></div>
+        <div><h2>Run a 20-second fit check.</h2><p>We check your project against the service scope — in your browser, before any payment step exists. <strong>Only the GitHub URL is required</strong> — everything else on this form is optional and just helps your review go faster. The two dropdowns start on the most common answers.</p></div>
         <div class="price-stamp">$19 FLAT</div>
       </div>
       <form class="checker-form" id="fitForm" novalidate>
@@ -283,7 +283,7 @@
         <button class="btn btn-primary" type="submit" form="fitForm">Check fit &amp; build my brief</button>
       </div>
       <div class="result" id="fitResult" role="status" aria-live="polite"></div>
-      <div class="status-note">Pilot intake is manual. This checker creates a request brief only — it does not take payment, clone, or upload your code. Your Stripe payment link is sent separately, only after eligibility passes.</div>
+      <div class="status-note">Every request is reviewed by hand. This checker creates a request brief only — it does not take payment, clone, or upload your code. Your Stripe payment link is sent separately, only after eligibility passes.</div>
     </div>
   </section>
 
@@ -295,9 +295,9 @@
       <details><summary>What repos qualify?</summary><p>Public GitHub repositories using Vite / React or statically exported Next.js that build without private credentials. Private repos, databases, user accounts or auth, paid APIs that require secrets, custom backends, and secret-dependent builds do not qualify and are rejected before checkout.</p></details>
       <details><summary>What happens if it still can't ship?</summary><p>For an eligible paid job, we make up to 3 focused repair attempts. A build only counts as shipped when a real <code>dist/index.html</code> or <code>out/index.html</code> artifact exists and the live link loads. If that still isn't possible after 3 attempts, you receive an automatic full $19 refund — you don't need to ask. See the <a href="refund.html">Refund Policy</a>.</p></details>
       <details><summary>Where is my project hosted?</summary><p>On your own hosting account. After the build is verified, we guide you through deploying it to your own free hosting account (Vercel, Netlify, or Cloudflare Pages — you sign in with GitHub, about 5 minutes) and we check the live link together. You own your code and your deployment at all times, and the link is yours to keep — no expiry, no migration deadline. We do not host customer projects on our own account. See <a href="hosting.html">Hosting &amp; Ownership</a>.</p></details>
-      <details><summary>Do I need to share passwords or API keys?</summary><p>No — never. The pilot only supports public repositories that build without private credentials. Never put secrets in a public repo, and never send them to us.</p></details>
-      <details><summary>Do you change my product features?</summary><p>No. We make the minimum changes needed to build and deploy, and list every change in the patch summary. No refactors, no feature work, no custom development in v1.</p></details>
-      <details><summary>How do I join the pilot?</summary><p>Run the fit check above. If your project qualifies, use the Email brief button to send the generated brief to <a href="mailto:support@branchtobrowser.com">support@branchtobrowser.com</a> — or copy/download it and send it yourself, or via the channel where you found this page. We reply with next steps and — only if eligible — a secure Stripe payment link.</p></details>
+      <details><summary>Do I need to share passwords or API keys?</summary><p>No — never. We only support public repositories that build without private credentials. Never put secrets in a public repo, and never send them to us.</p></details>
+      <details><summary>Do you change my product features?</summary><p>No. We make the minimum changes needed to build and deploy, and list every change in the patch summary. No refactors, no feature work, no custom development.</p></details>
+      <details><summary>How do I order?</summary><p>Run the fit check above. If your project qualifies, use the Email brief button to send the generated brief to <a href="mailto:support@branchtobrowser.com">support@branchtobrowser.com</a> — or copy/download it and send it yourself, or via the channel where you found this page. We reply with next steps and — only if eligible — a secure Stripe payment link.</p></details>
     </div>
   </section>
 

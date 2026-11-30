@@ -21,7 +21,7 @@
     } catch (e) { return false; }
   }
 
-  // Signals that mean out-of-scope for v1. Checked BEFORE any payment step.
+  // Signals that mean out of scope. Checked BEFORE any payment step.
   // Matching is whole-word (with plurals), not substring: "auth" must not
   // reject "author", and benign uses of "session" (e.g. "session counter"
   // in a focus timer) must not reject. Bare "session" is deliberately NOT
@@ -65,7 +65,7 @@
 
   function makeBrief(data) {
     return [
-      "BranchToBrowser — Founding Pilot Request",
+      "BranchToBrowser — Ship Request",
       "================================",
       "",
       "Repository: " + data.repo,
@@ -90,7 +90,7 @@
       "- Hosting: guided deploy to my own free hosting account; the live link is mine to keep",
       "- Auto-refund: full $19 if it cannot ship after 3 attempts",
       "",
-      "Support (pilot, broken delivery only): support@branchtobrowser.com",
+      "Support (broken delivery only): support@branchtobrowser.com",
       "",
       "Next step: BranchToBrowser reviews this brief manually and replies",
       "with a payment link only if the repo passes eligibility."
@@ -120,13 +120,13 @@
     result.className = "result show fit";
     result.innerHTML = "";
     var div = document.createElement("div");
-    var h = document.createElement("h3"); h.textContent = "Good fit for the founding pilot.";
+    var h = document.createElement("h3"); h.textContent = "Good fit.";
     var p = document.createElement("p");
     p.textContent = "This looks like a public, front-end-only project in a supported stack. Send it with the Email brief button — it opens your mail app addressed to support@branchtobrowser.com with the brief filled in — or copy/download it and email it yourself. We review manually first, and only send a payment link after eligibility passes. No payment is taken by this checker.";
     div.appendChild(h); div.appendChild(p);
     var actions = document.createElement("div"); actions.className = "result-actions";
     var mailBtn = document.createElement("a"); mailBtn.className = "btn btn-primary"; mailBtn.textContent = "Email brief to support@";
-    mailBtn.href = "mailto:support@branchtobrowser.com?subject=" + encodeURIComponent("BranchToBrowser pilot request") + "&body=" + encodeURIComponent(brief);
+    mailBtn.href = "mailto:support@branchtobrowser.com?subject=" + encodeURIComponent("BranchToBrowser ship request") + "&body=" + encodeURIComponent(brief);
     var copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "btn btn-secondary"; copyBtn.textContent = "Copy brief";
     var dlBtn = document.createElement("button"); dlBtn.type = "button"; dlBtn.className = "btn btn-secondary"; dlBtn.textContent = "Download brief";
     copyBtn.addEventListener("click", function () {
@@ -138,7 +138,7 @@
       var blob = new Blob([brief], { type: "text/plain;charset=utf-8" });
       var url = URL.createObjectURL(blob);
       var link = document.createElement("a");
-      link.href = url; link.download = "branchtobrowser-pilot-request.txt";
+      link.href = url; link.download = "branchtobrowser-request.txt";
       document.body.appendChild(link); link.click(); link.remove();
       window.setTimeout(function () { URL.revokeObjectURL(url); }, 500);
       showToast("Request brief downloaded");
@@ -169,17 +169,17 @@
       return;
     }
     if (framework === "other") {
-      renderWait("Not a fit for v1 — yet.", "The founding pilot is limited to Vite / React and static Next.js projects so repairs stay predictable and verifiable.");
+      renderWait("Not a fit — yet.", "We ship Vite / React and static Next.js projects, so repairs stay predictable and verifiable.");
       return;
     }
     // DB / auth / secret rejection — BEFORE checkout, by design.
     if (services !== "static") {
-      renderWait("Rejected before checkout — by design.", "Projects that need a database, user accounts / auth, private secrets, or a persistent backend are out of scope for v1. You will not be asked to pay for an out-of-scope repo, and no charge is taken here.");
+      renderWait("Rejected before checkout — by design.", "Projects that need a database, user accounts / auth, private secrets, or a persistent backend are out of scope. You will not be asked to pay for an out-of-scope repo, and no charge is taken here.");
       return;
     }
     var signal = findBlockSignal(description + " " + projectName);
     if (signal) {
-      renderWait("Rejected before checkout — by design.", "Your description mentions \u201C" + signal + "\u201D, which suggests a database, auth, secret, or backend requirement. Those are out of scope for v1, so we stop here — before any payment — rather than charging and refunding later.", "If this looks wrong — for example, the word is used in a different sense — email support@branchtobrowser.com with your repo link and we will review it manually instead of stopping here.");
+      renderWait("Rejected before checkout — by design.", "Your description mentions \u201C" + signal + "\u201D, which suggests a database, auth, secret, or backend requirement. Those are out of scope, so we stop here — before any payment — rather than charging and refunding later.", "If this looks wrong — for example, the word is used in a different sense — email support@branchtobrowser.com with your repo link and we will review it manually instead of stopping here.");
       return;
     }
     if (!ownsRepo || !noSecrets) {

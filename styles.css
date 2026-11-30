@@ -37,8 +37,8 @@ h1{font-size:clamp(46px,7vw,88px);line-height:.95;letter-spacing:-.06em;margin:0
 .btn-primary{background:var(--accent);color:#fff}
 .btn-secondary{background:transparent;color:var(--ink);border:1px solid var(--line-strong)}
 .microcopy{font-family:"DM Mono",ui-monospace,monospace;font-size:12px;color:var(--muted)}
-.pilot-banner{margin-top:22px;background:color-mix(in srgb,var(--mint) 22%,var(--surface));border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;font-size:14px;line-height:1.55;color:var(--muted)}
-.pilot-banner strong{color:var(--ink)}
+.notice-banner{margin-top:22px;background:color-mix(in srgb,var(--mint) 22%,var(--surface));border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;font-size:14px;line-height:1.55;color:var(--muted)}
+.notice-banner strong{color:var(--ink)}
 .terminal-wrap{position:relative;padding:24px 0 0 22px}
 .terminal-wrap::before{content:"$19 FLAT / ONE SHIP";position:absolute;top:0;right:14px;z-index:2;background:var(--mint);color:var(--mint-ink);font-family:"DM Mono",ui-monospace,monospace;font-size:12px;padding:10px 13px;transform:rotate(3deg);box-shadow:3px 3px 0 var(--ink)}
 .terminal{background:var(--terminal);color:var(--terminal-ink);border:1px solid #2e352f;border-radius:var(--r-md);padding:20px;box-shadow:var(--shadow);transform:rotate(-1deg);overflow:hidden}

@@ -52,7 +52,7 @@
   <p>Clone the repo and run a clean install and build:</p>
   <pre><code>npm ci
 npm run build</code></pre>
-  <p>The most common failure is a <strong>missing dependency</strong>: the code imports a package (a date library, an icon set, a utility) that was never saved to <code>package.json</code>. The dev server tolerated it; the production bundler won't. Install the exact package, note the version, and rebuild. Repeat until the build exits cleanly — in our pilot runs, one missing dependency is the single most frequent blocker.</p>
+  <p>The most common failure is a <strong>missing dependency</strong>: the code imports a package (a date library, an icon set, a utility) that was never saved to <code>package.json</code>. The dev server tolerated it; the production bundler won't. Install the exact package, note the version, and rebuild. Repeat until the build exits cleanly — in our experience, one missing dependency is the single most frequent blocker.</p>
 
   <h2>Step 2 — Verify the artifact, not the exit code</h2>
   <p>A build can exit 0 and still produce nothing deployable. Always check that the output actually exists:</p>

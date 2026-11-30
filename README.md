@@ -2,7 +2,7 @@
 
 Plain static launch site for BranchToBrowser: $19 flat, paste a public GitHub repo (Vite / React / static Next.js, front end only), get back a live link + README + project page. DB / auth / private / secret-dependent repos are rejected **before** checkout. Auto-refund if an eligible paid job can't ship after 3 attempts.
 
-This folder is deploy-ready for Vercel as a static project. **No build step. No live checkout is embedded** — during the founding pilot (10 spots), a payment link is sent manually only after eligibility passes.
+This folder is deploy-ready for Vercel as a static project. **No build step. No live checkout is embedded** — a payment link is sent manually only after eligibility passes.
 
 ## Files
 
@@ -10,8 +10,8 @@ This folder is deploy-ready for Vercel as a static project. **No build step. No 
 |---|---|
 | `index.html` | Home: hero, how it works, deliverables, scope, pricing, fit checker, FAQ. Includes title/meta description, Open Graph, canonical, robots meta, and JSON-LD (Product + FAQPage). |
 | `styles.css` | Shared styles for all pages. Responsive, no external CSS dependencies (fonts only). |
-| `script.js` | Fit checker only. Validates public GitHub URLs, rejects DB/auth/secret signals before any payment step, and generates a copyable/downloadable pilot request brief. Runs entirely in the browser — no upload, no clone. |
-| `terms.html` | Terms of Service (pilot version, from LAUNCH_PREP §4 outline). |
+| `script.js` | Fit checker only. Validates public GitHub URLs, rejects DB/auth/secret signals before any payment step, and generates a copyable/downloadable request brief. Runs entirely in the browser — no upload, no clone. |
+| `terms.html` | Terms of Service. |
 | `privacy.html` | Privacy Policy — includes 7-day deletion of clones/raw logs, audit-metadata retention. |
 | `refund.html` | Refund Policy — automatic full $19 refund after 3 failed attempts. |
 | `hosting.html` | Hosting & Ownership — customer owns their code and their deployment; guided deploy to the customer's own hosting account, live link verified together. No expiry. |
@@ -19,7 +19,7 @@ This folder is deploy-ready for Vercel as a static project. **No build step. No 
 | `robots.txt` | Allows all crawlers, points to the sitemap. |
 | `llms.txt` | Chatbot/LLM discovery file describing the service, scope, pricing, and exclusions accurately. |
 
-Support route used throughout: `support@branchtobrowser.com` — labelled pilot support, broken delivery only.
+Support route used throughout: `support@branchtobrowser.com` — labelled support, broken delivery only.
 
 ## Deploy to Vercel (static)
 
@@ -44,7 +44,7 @@ Settings when prompted / in the dashboard:
 2. Set Framework Preset to **Other**, Build Command empty, Output Directory `.`.
 3. Deploy. Then, if/when the custom domain is ready, add `branchtobrowser.com` in Project → Settings → Domains and follow Vercel's DNS instructions.
 
-> Pilot note: deploying first on the project's `*.vercel.app` URL is fine. The canonical, Open Graph, sitemap, robots, and llms URLs already point at `https://branchtobrowser.com/` — update them in one pass if a different production domain is used.
+> Note: deploying first on the project's `*.vercel.app` URL is fine. The canonical, Open Graph, sitemap, robots, and llms URLs already point at `https://branchtobrowser.com/` — update them in one pass if a different production domain is used.
 
 ### Option C — Any static host / local check
 
@@ -58,8 +58,8 @@ python3 -m http.server 8899
 
 - [ ] Confirm the production domain matches the canonical/OG/sitemap/robots/llms URLs (currently `branchtobrowser.com`).
 - [ ] Confirm `support@branchtobrowser.com` actually receives mail and is monitored.
-- [ ] Do **not** add a live checkout/Stripe link to this site until eligibility-before-payment is wired: pilot payment links are sent manually, only after review passes.
-- [ ] Have the pilot Terms / Privacy / Refund / Hosting pages reviewed (they are plain-language pilot drafts, not legal advice).
+- [ ] Do **not** add a live checkout/Stripe link to this site until eligibility-before-payment is wired: payment links are sent manually, only after review passes.
+- [ ] Have the Terms / Privacy / Refund / Hosting pages reviewed (they are plain-language drafts, not legal advice).
 - [ ] Re-check the fit checker both ways: a clean Vite/React repo (qualifying brief) and a database/auth description (rejected before checkout).
 
 ## Brand note
