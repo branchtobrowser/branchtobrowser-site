@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React App Blank or 404 on Refresh? The SPA Fallback Fix for Every Host — BranchToBrowser Guide</title>
+<meta name="description" content="Your React app loads fine, then shows a blank page or 404 when you refresh or open a deep link? That's the SPA fallback problem. The exact fix per host: Vercel rewrites, Netlify _redirects, Cloudflare Pages, the GitHub Pages 404.html trick, and the HashRouter trade-off.">
+<link rel="canonical" href="https://branchtobrowser.com/guides/react-blank-page-on-refresh.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="React App Blank or 404 on Refresh? The SPA Fallback Fix">
+<meta property="og:description" content="First load works, refresh breaks — the classic single-page-app fallback problem. One fix per host: Vercel, Netlify, Cloudflare Pages, GitHub Pages, plus when HashRouter is the right call.">
+<meta property="og:url" content="https://branchtobrowser.com/guides/react-blank-page-on-refresh.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="React App Blank or 404 on Refresh? The SPA Fallback Fix">
+<meta name="twitter:description" content="Your routes only exist inside the JavaScript bundle — the server has never heard of them. Add the fallback for your host and refresh works everywhere.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "How to fix a React app that is blank or 404 on refresh",
+      "description": "Diagnose the single-page-app fallback problem — the server has no file for client-side routes — then add the fallback rule for your host: a rewrite in vercel.json, a _redirects rule on Netlify, SPA handling on Cloudflare Pages, or the 404.html copy trick on GitHub Pages.",
+      "totalTime": "PT10M",
+      "step": [
+        { "@type": "HowToStep", "name": "Reproduce with a deep link", "text": "Open a non-root URL of your deployed app directly (for example /dashboard) in a fresh tab. If the home page loads but the deep link shows the host's 404 page or a blank screen, you have the fallback problem, not an app bug." },
+        { "@type": "HowToStep", "name": "Rule out asset failures", "text": "If the page is blank rather than a host 404, check the browser's network tab: if the JavaScript and CSS files themselves 404, the problem is the base path or publish folder, not routing. Fix that first." },
+        { "@type": "HowToStep", "name": "Add the fallback for your host", "text": "Vercel: add a rewrite from /(.*) to /index.html in vercel.json. Netlify: add '/* /index.html 200' to a _redirects file in your public folder. Cloudflare Pages: enable single-page-application handling or add the same _redirects rule. GitHub Pages: copy index.html to 404.html in the published output." },
+        { "@type": "HowToStep", "name": "Redeploy and retest", "text": "Redeploy, then refresh on a deep route and open a deep link in a private window. Both should render the app with the correct route on screen." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Why does my React app work until I refresh the page?", "acceptedAnswer": { "@type": "Answer", "text": "Because your routes are an illusion maintained by JavaScript. The server hosts exactly one HTML file, index.html, at the root. When you click around inside the app, React Router changes the URL without asking the server for anything. But a refresh — or opening a shared link like /dashboard directly — asks the server for that path, and the server has no such file, so it answers 404 (or serves nothing and you get a blank page). The fix is a fallback rule telling the host to serve index.html for unknown paths and let the router sort it out." } },
+        { "@type": "Question", "name": "Is switching to HashRouter a good fix?", "acceptedAnswer": { "@type": "Answer", "text": "It works everywhere with zero server configuration, because the route lives after the # and is never sent to the server. The costs are uglier URLs (/#/dashboard), weaker link sharing and SEO, and some quirks with in-page anchors and scroll restoration. For a quick internal tool it's a fair trade; for anything you share publicly, the host fallback rule is the better fix and usually takes two minutes." } },
+        { "@type": "Question", "name": "Why does my app refresh fine on Vercel but break on GitHub Pages?", "acceptedAnswer": { "@type": "Answer", "text": "GitHub Pages offers no server configuration at all — no rewrites, no fallback setting — so unknown paths get its 404 handling. The workaround is to ship a copy of your built index.html as 404.html in the published output: Pages serves that file for unknown paths, your app boots, and the router renders the right screen. The page still returns an HTTP 404 status, which is the main downside compared to a real fallback rule." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">Branch<span>To</span>Browser</a>
+  <nav>
+    <a href="../index.html#checker">Fit checker</a>
+    <a href="../hosting.html">Hosting &amp; ownership</a>
+    <a href="../refund.html">Refunds</a>
+  </nav>
+</header>
+<main class="page">
+  <p class="eyebrow">Guide · Stuck?</p>
+  <h1>React app blank (or 404) on refresh? It's the SPA fallback</h1>
+  <p class="lede">The home page loads. You click around and everything works. Then you refresh — or a friend opens the link you shared — and it's a 404 page or an empty white screen. This is the most common "my deployed app is broken" report there is, and it's a hosting setting, not an app bug.</p>
+
+  <h2>Why it happens, in one paragraph</h2>
+  <p>Your server hosts <strong>one</strong> HTML file: <code>index.html</code>, at the root. Routes like <code>/dashboard</code> or <code>/settings/profile</code> don't exist as files — React Router invents them in the browser as you click. Clicking never asks the server for the new URL, so everything seems fine. A refresh (or a direct visit, or a shared link) <em>does</em> ask the server for <code>/dashboard</code> — and the server, quite correctly, says it has no such file. The fix is a <strong>fallback rule</strong>: "for any path you don't recognize, serve <code>index.html</code> and let the app route itself."</p>
+
+  <h2>First, confirm it's really this (2 minutes)</h2>
+  <ul>
+    <li><strong>Reproduce:</strong> open a non-root URL of the live app in a fresh tab. Home page fine + deep link broken = fallback problem.</li>
+    <li><strong>Host 404 page or blank screen?</strong> A branded host 404 ("Page not found" from Vercel/Netlify/etc.) confirms the routing cause. A truly blank page needs one extra check:</li>
+    <li><strong>Check the network tab.</strong> If your <code>.js</code> and <code>.css</code> files are themselves returning 404, the app never even boots — that's a base-path or publish-folder problem, covered in the <a href="works-locally-broken-when-deployed.html">"works locally, broken when deployed" checklist</a>. Fix that first; the fallback won't help until assets load.</li>
+  </ul>
+
+  <h2>The fix, per host</h2>
+
+  <h3>Vercel — a rewrite in vercel.json</h3>
+  <p>Add (or extend) <code>vercel.json</code> in your project root:</p>
+  <pre><code>{
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}</code></pre>
+  <p>Real files (your JS, CSS, images) are still served directly — the rewrite only catches paths that don't match a file. Redeploy after adding it.</p>
+
+  <h3>Netlify — a _redirects file</h3>
+  <p>Create a file named <code>_redirects</code> in your <code>public/</code> folder (so it lands in the published output) containing exactly:</p>
+  <pre><code>/*    /index.html    200</code></pre>
+  <p>The <code>200</code> matters: it makes this a rewrite (the URL in the address bar stays <code>/dashboard</code>) rather than a redirect to the home page. The same rule can go in <code>netlify.toml</code> as a <code>[[redirects]]</code> block if you already keep config there.</p>
+
+  <h3>Cloudflare Pages — SPA handling or the same _redirects rule</h3>
+  <p>Pages serves your app's <code>index.html</code> for unknown paths when the project is treated as a single-page app — the framework presets for Vite/React set this up, and it's why the problem often doesn't appear here. If yours still 404s on refresh (custom build settings are the usual reason), drop the Netlify-style rule into a <code>_redirects</code> file in your output folder:</p>
+  <pre><code>/*    /index.html    200</code></pre>
+
+  <h3>GitHub Pages — the 404.html trick</h3>
+  <p>Pages gives you no server settings whatsoever, so you use its one loophole: for an unknown path, it serves your site's <code>404.html</code>. Make that file a copy of your built <code>index.html</code>:</p>
+  <pre><code># after building, in the folder you publish:
+cp dist/index.html dist/404.html</code></pre>
+  <p>Now a refresh on <code>/dashboard</code> serves your app (with a 404 status code attached — the one real downside), the app boots, and React Router renders the right screen from the URL. Automate the copy in your deploy script or Actions workflow so it survives every build.</p>
+
+  <h2>The alternative: HashRouter, and its price</h2>
+  <p>Swapping <code>BrowserRouter</code> for <code>HashRouter</code> makes the problem vanish on every host with zero configuration, because the route moves after the <code>#</code> — <code>/#/dashboard</code> — and the server only ever sees <code>/</code>. The price: URLs are uglier and share worse, search engines see one page instead of many, and in-page anchor links and scroll behavior get quirky. For an internal tool, take the trade. For anything public, the fallback rule for your host is two minutes of work and strictly better.</p>
+
+  <h2>One interaction to watch: subpaths</h2>
+  <p>If your app is served from a subpath — the classic case is a GitHub Pages project site at <code>username.github.io/repo-name/</code> — the fallback and the base path have to agree: Vite's <code>base</code> must be set to the subpath or the assets 404 even when the HTML loads, and the <code>404.html</code> copy trick is what provides your fallback. The full subpath story is in the <a href="works-locally-broken-when-deployed.html">"works locally" checklist</a>.</p>
+
+  <h2>The checklist, condensed</h2>
+  <ul>
+    <li>Deep link broken, home page fine → fallback problem.</li>
+    <li>Blank page → check the network tab for asset 404s first (base path / publish folder).</li>
+    <li>Add your host's rule: Vercel rewrite, Netlify/Cloudflare <code>_redirects</code>, GitHub Pages <code>404.html</code> copy.</li>
+    <li>Redeploy, then test a refresh <em>and</em> a cold deep link in a private window.</li>
+  </ul>
+
+  <h2>The honest shortcut</h2>
+  <p>This is a ten-minute fix once you know it's a fallback problem — most of the pain is the hours spent suspecting the app. If your deploy has this <em>and</em> a build that won't pass, that's the combination <a href="../index.html">BranchToBrowser</a> exists for: send a public GitHub repo (Vite, React, or static Next.js), and for <strong>$19 flat</strong> we fix the build, verify the real artifact, and guide the deploy into your own hosting account — including checking deep links on the live site together, so this exact failure can't slip through. Every repo gets a manual eligibility review <em>before</em> payment — repos with databases, auth, or secrets are rejected up front and never charged — and if an eligible repo can't ship after 3 repair attempts, the refund is automatic and in full. <a href="../index.html#checker">Run the 20-second fit check</a> to see if your repo qualifies. More guides: <a href="index.html">all deploy guides</a>.</p>
+</main>
+<footer class="site-footer">
+  <a href="../index.html">Home</a> · <a href="index.html">All guides</a> · <a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="../refund.html">Refunds</a> · <a href="../hosting.html">Hosting &amp; ownership</a>
+</footer>
+</body>
+</html>

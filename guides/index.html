@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stuck on a Deploy? Deploy Help Guides — BranchToBrowser</title>
+<meta name="description" content="Free guides for the failures that stop small Vite, React, and Next.js projects from going live: build errors, failed Vercel deployments, static export blockers, blank pages on refresh, and how to get a shareable link. Find your symptom, fix it yourself — or hand it over for $19 flat.">
+<link rel="canonical" href="https://branchtobrowser.com/guides/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="Stuck on a Deploy? Deploy Help Guides">
+<meta property="og:description" content="Every guide starts from the exact error or symptom you're staring at: failed imports, failed deployments, broken static exports, refresh 404s, and the route to a live link.">
+<meta property="og:url" content="https://branchtobrowser.com/guides/index.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stuck on a Deploy? Deploy Help Guides">
+<meta name="twitter:description" content="Build errors, deploy problems, and getting your link — find your symptom and follow the fix, step by step.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "BranchToBrowser deploy help guides",
+  "description": "Guides for the build errors, deploy failures, and hosting traps that stop small Vite, React, and Next.js projects from going live.",
+  "url": "https://branchtobrowser.com/guides/index.html",
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Vite Build Fails: 'Failed to Resolve Import' — Every Cause and Fix", "url": "https://branchtobrowser.com/guides/vite-failed-to-resolve-import.html" },
+      { "@type": "ListItem", "position": 2, "name": "Vercel Deployment Failed? How to Read the Build Log and Fix Each Error", "url": "https://branchtobrowser.com/guides/vercel-deployment-failed.html" },
+      { "@type": "ListItem", "position": 3, "name": "Next.js Static Export: output: 'export' and Every Blocking Error", "url": "https://branchtobrowser.com/guides/nextjs-static-export.html" },
+      { "@type": "ListItem", "position": 4, "name": "Works Locally but Blank or Broken When Deployed?", "url": "https://branchtobrowser.com/guides/works-locally-broken-when-deployed.html" },
+      { "@type": "ListItem", "position": 5, "name": "React App Blank or 404 on Refresh? The SPA Fallback Fix", "url": "https://branchtobrowser.com/guides/react-blank-page-on-refresh.html" },
+      { "@type": "ListItem", "position": 6, "name": "How to Deploy a Vite, React, or Next.js App from GitHub", "url": "https://branchtobrowser.com/guides/deploy-from-github.html" },
+      { "@type": "ListItem", "position": 7, "name": "How to Get a Shareable Live Link for Your Finished App", "url": "https://branchtobrowser.com/guides/get-a-shareable-link-for-your-app.html" }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">Branch<span>To</span>Browser</a>
+  <nav>
+    <a href="../index.html#checker">Fit checker</a>
+    <a href="../hosting.html">Hosting &amp; ownership</a>
+    <a href="../refund.html">Refunds</a>
+  </nav>
+</header>
+<main class="page">
+  <p class="eyebrow">Guides · Stuck?</p>
+  <h1>Stuck on a deploy? Start with your symptom</h1>
+  <p class="lede">Every guide here begins from the exact error message or symptom you're staring at — not a theory lecture — and walks the fix in the order we'd run it ourselves. Pick the one that matches your screen.</p>
+
+  <h2>Build errors</h2>
+  <p>The build itself fails, locally or on the host. Nothing deploys until this is green.</p>
+  <ul>
+    <li><strong><a href="vite-failed-to-resolve-import.html">Vite build fails: "Failed to resolve import"</a></strong> — the single most common Vite error, with five different causes (missing dependency, wrong path, filename casing, broken alias, stale cache) and the fix for each.</li>
+    <li><strong><a href="vercel-deployment-failed.html">Vercel deployment failed? Read the build log bottom-up</a></strong> — "exited with code 1", "No Output Directory named 'dist' found", module not found while local builds pass: find the first real error and fix it in the repo.</li>
+    <li><strong><a href="nextjs-static-export.html">Next.js static export: output: 'export' and every blocking error</a></strong> — the missing export config, dynamic routes that need <code>generateStaticParams</code>, the image optimization error, and trailing-slash behavior.</li>
+  </ul>
+
+  <h2>Deploy problems</h2>
+  <p>The build passes and something still isn't right on the live site.</p>
+  <ul>
+    <li><strong><a href="works-locally-broken-when-deployed.html">Works locally, blank or broken when deployed?</a></strong> — the symptom-sorted checklist: wrong output folder, Vite base path, refresh 404s, filename casing, missing environment variables, asset paths.</li>
+    <li><strong><a href="react-blank-page-on-refresh.html">React app blank or 404 on refresh? The SPA fallback fix</a></strong> — first load works, refresh breaks: the fallback rule for Vercel, Netlify, Cloudflare Pages, and GitHub Pages, plus the HashRouter trade-off.</li>
+  </ul>
+
+  <h2>Getting your link</h2>
+  <p>The app is built (or nearly) — now get it live and shareable.</p>
+  <ul>
+    <li><strong><a href="deploy-from-github.html">How to deploy a Vite, React, or Next.js app from GitHub</a></strong> — the full end-to-end sequence: clean build, artifact check, static export, publish, and verifying the live URL.</li>
+    <li><strong><a href="get-a-shareable-link-for-your-app.html">How to get a shareable live link for your finished app</a></strong> — the free routes compared honestly (Vercel, Netlify, Cloudflare Pages, GitHub Pages), the settings that matter, and what can still go wrong.</li>
+  </ul>
+
+  <h2>Or skip the debugging entirely</h2>
+  <p>These guides exist because the fixes are genuinely doable yourself. But if you've already spent the evening on them, this is exactly the work <a href="../index.html">BranchToBrowser</a> takes off your plate: send a public GitHub repo (Vite, React, or static Next.js), and for <strong>$19 flat</strong> we fix the build, verify the real artifact, and guide the deploy into your own hosting account so you get a live link that's yours to keep. Every repo gets a manual eligibility review <em>before</em> payment — repos with databases, auth, or secrets are rejected up front and never charged — and if an eligible repo can't ship after 3 repair attempts, the refund is automatic and in full. <a href="../index.html#checker">Run the 20-second fit check</a> to see if your repo qualifies.</p>
+</main>
+<footer class="site-footer">
+  <a href="../index.html">Home</a> · <a href="index.html">All guides</a> · <a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="../refund.html">Refunds</a> · <a href="../hosting.html">Hosting &amp; ownership</a>
+</footer>
+</body>
+</html>

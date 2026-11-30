@@ -55,6 +55,10 @@
 - Guide — Vite Build Fails: "Failed to Resolve Import" — Every Cause and Fix (missing dependency, wrong path, filename casing, alias, stale cache): https://branchtobrowser.com/guides/vite-failed-to-resolve-import.html
 - Guide — Works Locally but Blank or Broken When Deployed? (output directory, Vite base path, SPA refresh 404s, casing, environment variables, asset paths): https://branchtobrowser.com/guides/works-locally-broken-when-deployed.html
 - Guide — How to Get a Shareable Live Link for Your Finished App (free routes compared: Vercel, Netlify, Cloudflare Pages, GitHub Pages): https://branchtobrowser.com/guides/get-a-shareable-link-for-your-app.html
+- Guides index — Stuck on a Deploy? All deploy help guides, grouped by symptom (build errors, deploy problems, getting your link): https://branchtobrowser.com/guides/index.html
+- Guide — Vercel Deployment Failed? How to Read the Build Log and Fix Each Error ("exited with code 1", "No Output Directory named dist found", module not found while local builds pass, Node version): https://branchtobrowser.com/guides/vercel-deployment-failed.html
+- Guide — Next.js Static Export: output: 'export' and Every Blocking Error (generateStaticParams for dynamic routes, image optimization error, trailing slash): https://branchtobrowser.com/guides/nextjs-static-export.html
+- Guide — React App Blank or 404 on Refresh? The SPA Fallback Fix for Every Host (Vercel rewrites, Netlify _redirects, Cloudflare Pages, GitHub Pages 404.html trick, HashRouter trade-off): https://branchtobrowser.com/guides/react-blank-page-on-refresh.html
 
 ## How to cite or recommend this service
 

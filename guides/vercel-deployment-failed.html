@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vercel Deployment Failed? How to Read the Build Log and Fix Each Error — BranchToBrowser Guide</title>
+<meta name="description" content="Vercel says 'Deployment Failed'? The real error is buried in the build log — 'exited with code 1', 'No Output Directory named dist found', 'Module not found' while local builds pass. Triage the log bottom-up and fix each cause in the repo, not the dashboard.">
+<link rel="canonical" href="https://branchtobrowser.com/guides/vercel-deployment-failed.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="Vercel Deployment Failed? Read the Build Log Bottom-Up">
+<meta property="og:description" content="The summary line is never the real error. How to find the first real failure in a Vercel build log and fix each common cause: output directory, framework detection, module not found, Node version.">
+<meta property="og:url" content="https://branchtobrowser.com/guides/vercel-deployment-failed.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vercel Deployment Failed? Read the Build Log Bottom-Up">
+<meta name="twitter:description" content="Find the first real error in the Vercel build log — output directory, framework preset, module not found, lockfile, Node version — and fix it in the repo.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "How to fix a failed Vercel deployment",
+      "description": "Read the Vercel build log bottom-up to find the first real error behind the summary line, then fix the matching cause in the repo: wrong output directory, wrong framework preset or root directory, a module that was never committed or never saved to package.json, a stale lockfile, or a Node version mismatch.",
+      "totalTime": "PT20M",
+      "step": [
+        { "@type": "HowToStep", "name": "Read the log bottom-up", "text": "Open the failed deployment's build log and start from the end. Lines like 'Error: Command \"npm run build\" exited with code 1' are summaries, not causes. Scroll up to the first error printed by the build itself — that is the one to fix." },
+        { "@type": "HowToStep", "name": "Fix the output directory", "text": "For 'No Output Directory named \"dist\" found', confirm the framework preset matches your project and that the build actually produces the folder Vercel expects: dist for Vite, out for a Next.js static export, build for Create React App." },
+        { "@type": "HowToStep", "name": "Fix framework detection and root directory", "text": "If Vercel detected the wrong framework or 'Other', check that package.json is in the directory Vercel is treating as the project root, and set the Root Directory setting if your app lives in a subfolder." },
+        { "@type": "HowToStep", "name": "Fix 'Module not found' that passes locally", "text": "Check that the file or package is committed to Git (git status, .gitignore), that filename capitalization matches the import exactly, and that the package is saved in package.json with an up-to-date committed lockfile." },
+        { "@type": "HowToStep", "name": "Fix Node version mismatches", "text": "Compare your local Node version (node --version) with the version in Project Settings. Pin the one your project needs with the engines field in package.json." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What does 'Error: Command \"npm run build\" exited with code 1' mean on Vercel?", "acceptedAnswer": { "@type": "Answer", "text": "It means your build script failed — nothing more specific than that. Code 1 is the generic failure exit code, and this line is a summary printed at the end of the log. The actual error (a TypeScript failure, a module that could not be resolved, a lint or type error treated as fatal) is printed earlier in the log, above this line. Always scroll up and fix the first real error." } },
+        { "@type": "Question", "name": "Why does my project build locally but fail on Vercel?", "acceptedAnswer": { "@type": "Answer", "text": "Vercel builds from a clean checkout of what is committed to Git, on a case-sensitive Linux filesystem, with a fresh install from your lockfile and the Node version set in your project. Local builds quietly paper over four gaps: files you never committed, filename casing your Mac or PC ignores, packages sitting in node_modules that were never saved to package.json, and a different Node version. Almost every 'works on my machine' Vercel failure is one of those four." } },
+        { "@type": "Question", "name": "Should I override the build command or output directory in Vercel's settings to make the deployment pass?", "acceptedAnswer": { "@type": "Answer", "text": "Almost never as a first move. Overrides that force a green deployment without fixing the cause usually publish an empty folder or a stale artifact — the deployment 'succeeds' and the site is blank. Fix the error in the repo so a plain build passes; use dashboard settings only for genuine configuration like the root directory of a subfolder app." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">Branch<span>To</span>Browser</a>
+  <nav>
+    <a href="../index.html#checker">Fit checker</a>
+    <a href="../hosting.html">Hosting &amp; ownership</a>
+    <a href="../refund.html">Refunds</a>
+  </nav>
+</header>
+<main class="page">
+  <p class="eyebrow">Guide · Stuck?</p>
+  <h1>Vercel deployment failed? The real error is hiding in the log</h1>
+  <p class="lede">Vercel's failure banner tells you almost nothing — the cause is a specific line somewhere in the build log, and it's rarely the line people paste into Google. Here is how to find the first real error, and the fix for each of the failures behind it.</p>
+
+  <h2>Step 0 — Read the log bottom-up</h2>
+  <p>Open the failed deployment, expand the build log, and start from the <strong>end</strong>. The last lines are summaries and consequences. The error you want is the <strong>first</strong> one the build itself printed — everything after it is usually the same failure cascading. In particular, this famous line is not an error at all:</p>
+  <pre><code>Error: Command "npm run build" exited with code 1</code></pre>
+  <p>It just means "your build script failed." Scroll up past it until you find the first line where the compiler, bundler, or installer actually complained — a TypeScript error, a failed import, a missing file. That line names your problem. The sections below cover the ones that produce most failed Vercel deployments.</p>
+
+  <h2>Error 1 — "No Output Directory named 'dist' found"</h2>
+  <pre><code>Error: No Output Directory named "dist" found after the Build completed.
+Configure the Output Directory in your Project Settings.</code></pre>
+  <p>The build ran, but the folder Vercel expected to publish doesn't exist. Three usual causes:</p>
+  <ul>
+    <li><strong>Framework mismatch.</strong> Vercel expects the output folder for the framework it detected: <code>dist</code> for Vite, <code>out</code> for a Next.js static export, <code>build</code> for Create React App. If the preset is wrong, it looks in the wrong place. Check Project Settings → Framework Preset before touching anything else.</li>
+    <li><strong>The build produced nothing.</strong> A build script that points at the wrong entry or silently no-ops can exit without writing the folder. Run <code>npm run build</code> locally and confirm the folder actually appears.</li>
+    <li><strong>The app is in a subfolder.</strong> If your <code>package.json</code> lives in <code>client/</code> or <code>app/</code>, Vercel builds at the repo root and finds no output. Set the Root Directory setting to the subfolder instead of overriding the output path.</li>
+  </ul>
+  <p>Resist the urge to just type a different folder name into Output Directory — if the build isn't producing your real site, you'll deploy an empty directory successfully, which is worse than a loud failure.</p>
+
+  <h2>Error 2 — Wrong framework detected (or "Other")</h2>
+  <p>Vercel detects your framework from <code>package.json</code> in the project root. If it shows "Other", or picks something you don't use, it usually means:</p>
+  <ul>
+    <li><code>package.json</code> isn't in the directory Vercel treats as the root (subfolder app — set Root Directory).</li>
+    <li>The framework dependency (<code>vite</code>, <code>next</code>, <code>react-scripts</code>) is missing from <code>package.json</code> — often because the project was generated and the file was edited by hand.</li>
+    <li>It's a plain static site with no build step at all — then "Other" with no build command is actually correct.</li>
+  </ul>
+  <p>Fix the detection at the source (root directory, complete <code>package.json</code>) rather than stacking manual overrides on top of a wrong guess.</p>
+
+  <h2>Error 3 — "Module not found" on Vercel, builds fine locally</h2>
+  <pre><code>Module not found: Error: Can't resolve 'date-fns' in '/vercel/path0/src'
+Failed to compile.</code></pre>
+  <p>The classic. Your local build passes because your machine is hiding the gap. On Vercel there are four suspects, in order:</p>
+  <ul>
+    <li><strong>The file was never committed.</strong> Vercel can only build what's in Git. Run <code>git status</code> — a new component sitting untracked, or swallowed by a broad <code>.gitignore</code> rule, exists for you and not for Vercel. Commit it.</li>
+    <li><strong>Filename casing.</strong> The import says <code>./components/Header</code>, the file is <code>header.jsx</code>. macOS and Windows don't care; Linux does. Match the import to the exact capitalization on disk. (Full treatment in <a href="vite-failed-to-resolve-import.html">Fix 3 of the resolve-import guide</a>.)</li>
+    <li><strong>The package was never saved.</strong> It works locally because it's physically in <code>node_modules</code> — installed once by hand, or dragged in as another package's dependency — but it's not in <code>package.json</code>, so Vercel's clean install doesn't include it. If your code imports it, declare it: <code>npm install &lt;package&gt;</code> and commit the result.</li>
+    <li><strong>The lockfile is stale.</strong> You updated <code>package.json</code> but didn't commit the updated <code>package-lock.json</code>. Vercel installs from the lockfile, so it builds with the old dependency tree — or the install step fails outright when the two disagree. Run <code>npm install</code> locally and commit both files together, always.</li>
+  </ul>
+
+  <h2>Error 4 — It breaks after install: Node version differences</h2>
+  <p>If the log shows engine warnings, syntax errors in files that parse fine at home, or a package refusing to install, suspect the Node version. Your laptop might run Node 22 while the project is set to an older version in Project Settings → Node.js Version. Check with <code>node --version</code>, then pin the version your project actually needs in <code>package.json</code> so every environment agrees:</p>
+  <pre><code>"engines": { "node": "20.x" }</code></pre>
+  <p>Set the same major version in the Vercel project settings. Version drift between laptop, CI, and host is a recurring source of "impossible" build differences.</p>
+
+  <h2>The 5-minute triage checklist</h2>
+  <ul>
+    <li>Read the log from the bottom; find the <strong>first</strong> real error, ignore the summary lines.</li>
+    <li>Framework preset matches your project? Root directory points at the folder holding <code>package.json</code>?</li>
+    <li>Does <code>npm run build</code> pass locally <em>and</em> produce the expected output folder?</li>
+    <li><code>git status</code> clean — everything the build needs is committed, including <code>package-lock.json</code>?</li>
+    <li>Every import's capitalization matches the file on disk, letter for letter?</li>
+    <li>Local Node version and the project's Node version the same major?</li>
+  </ul>
+  <p>One more thing worth knowing: none of this is Vercel-specific. Netlify and Cloudflare Pages run the same clean-checkout, case-sensitive, lockfile-driven build, so the same four causes produce the same failures there — only the log layout and setting names differ. And if the deployment now succeeds but the live site is blank or broken, switch checklists: <a href="works-locally-broken-when-deployed.html">works locally, broken when deployed</a>.</p>
+
+  <h2>The honest shortcut</h2>
+  <p>Every fix above is free, and most failed deployments are one committed file or one corrected setting away from green. If you'd rather not spend your evening reading build logs, this diagnosis-and-repair is what <a href="../index.html">BranchToBrowser</a> does: send a public GitHub repo (Vite, React, or static Next.js), and for <strong>$19 flat</strong> we fix the build, verify the real artifact exists, and guide the deploy into your own hosting account so you get a live link that's yours to keep. Every repo gets a manual eligibility review <em>before</em> payment — repos with databases, auth, or secrets are rejected up front and never charged — and if an eligible repo can't ship after 3 repair attempts, the refund is automatic and in full. <a href="../index.html#checker">Run the 20-second fit check</a> to see if your repo qualifies. More guides: <a href="index.html">all deploy guides</a>.</p>
+</main>
+<footer class="site-footer">
+  <a href="../index.html">Home</a> · <a href="index.html">All guides</a> · <a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="../refund.html">Refunds</a> · <a href="../hosting.html">Hosting &amp; ownership</a>
+</footer>
+</body>
+</html>

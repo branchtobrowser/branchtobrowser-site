@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Next.js Static Export Not Working? output: 'export' and Every Blocking Error — BranchToBrowser Guide</title>
+<meta name="description" content="Your Next.js build won't produce a static export? Set output: 'export', fix the blockers: next export removed, dynamic routes missing generateStaticParams, the image optimization error, and trailing-slash behavior on plain static hosts. Exact config snippets included.">
+<link rel="canonical" href="https://branchtobrowser.com/guides/nextjs-static-export.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="Next.js Static Export: output: 'export' and Every Blocking Error">
+<meta property="og:description" content="The exact config for a Next.js static export, plus the fixes for generateStaticParams errors, the image optimization error, the removed next export command, and trailing-slash surprises.">
+<meta property="og:url" content="https://branchtobrowser.com/guides/nextjs-static-export.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Next.js Static Export: output: 'export' and Every Blocking Error">
+<meta name="twitter:description" content="Set output: 'export', give dynamic routes generateStaticParams, unoptimize images, and understand trailing slashes — the complete static export checklist.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "How to make a Next.js app produce a static export",
+      "description": "Set output: 'export' in next.config so next build emits an out/ folder, then clear the standard blockers: dynamic routes without generateStaticParams, the default image loader error, server-only features, and trailing-slash mismatches on plain static hosts.",
+      "totalTime": "PT20M",
+      "step": [
+        { "@type": "HowToStep", "name": "Enable static export in the config", "text": "Add output: 'export' to next.config.mjs (or .js/.ts). Then run npm run build — the export is produced as part of the build, into the out/ folder. There is no separate export command in current Next.js versions." },
+        { "@type": "HowToStep", "name": "Give dynamic routes generateStaticParams", "text": "Every dynamic segment such as app/blog/[slug] must export a generateStaticParams function listing the values to prerender, or the export fails on that route. Pages that cannot be enumerated cannot be exported." },
+        { "@type": "HowToStep", "name": "Fix the image optimization error", "text": "If the build fails because Image Optimization using the default loader is not compatible with export, set images: { unoptimized: true } in the config, or configure a custom loader." },
+        { "@type": "HowToStep", "name": "Remove server-only features", "text": "Headers, cookies, server actions, and dynamic route handlers cannot run in a static export. Move that logic to build time (generateStaticParams, static data) or accept that the project needs a server host instead of an export." },
+        { "@type": "HowToStep", "name": "Set trailingSlash for plain static hosts", "text": "With trailingSlash: true, each route is emitted as a folder with its own index.html (out/about/index.html), which plain static hosts serve reliably. Without it, routes are emitted as single files (out/about.html) and some hosts handle the URLs differently." },
+        { "@type": "HowToStep", "name": "Verify the artifact", "text": "Confirm out/index.html exists, then serve the out/ folder locally (for example npx serve out) and click through the routes before deploying anywhere." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I export a Next.js app as static HTML?", "acceptedAnswer": { "@type": "Answer", "text": "Add output: 'export' to your next.config file and run npm run build. Next.js prerenders every route it can and writes plain HTML, CSS, and JS to the out/ folder, which any static host can serve. Routes that depend on a server at request time — dynamic data, headers, cookies, server actions — cannot be exported and will fail the build until they are made static or removed." } },
+        { "@type": "Question", "name": "Why does 'next export' fail or say the command is gone?", "acceptedAnswer": { "@type": "Answer", "text": "The standalone next export command was removed in current Next.js versions because the export is now part of the build itself. If an old tutorial or an old package.json script tells you to run next build && next export, drop the second command: set output: 'export' in the config and a single npm run build produces the out/ folder." } },
+        { "@type": "Question", "name": "Why does my export fail on a dynamic route like /blog/[slug]?", "acceptedAnswer": { "@type": "Answer", "text": "A static export has no server to fill in the slug at request time, so Next.js must know every value in advance. Export a generateStaticParams function from the route that returns the list of params to prerender. If the values genuinely cannot be enumerated at build time, that route cannot be statically exported." } },
+        { "@type": "Question", "name": "Do Next.js images work in a static export?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, but not with the default optimization loader, which needs a server. The build fails with an error saying image optimization is not compatible with export until you either set images: { unoptimized: true } (images are served as-is) or configure a custom loader backed by an image CDN." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">Branch<span>To</span>Browser</a>
+  <nav>
+    <a href="../index.html#checker">Fit checker</a>
+    <a href="../hosting.html">Hosting &amp; ownership</a>
+    <a href="../refund.html">Refunds</a>
+  </nav>
+</header>
+<main class="page">
+  <p class="eyebrow">Guide · Stuck?</p>
+  <h1>Next.js static export: the config, and every error that blocks it</h1>
+  <p class="lede">A static export turns your Next.js app into a plain <code>out/</code> folder any cheap host can serve — no Node server, no platform lock-in. Getting there takes one config line, plus clearing a handful of very specific blockers. Here is the whole list, with the exact snippets.</p>
+
+  <h2>Step 1 — The config: output: 'export'</h2>
+  <p>Static export is switched on in your Next config, not with a separate command:</p>
+  <pre><code>/** @type {import('next').NextConfig} */
+const nextConfig = {
+  output: 'export',
+}
+
+export default nextConfig</code></pre>
+  <p>Then a normal build does the exporting:</p>
+  <pre><code>npm run build   # writes the finished site to out/</code></pre>
+  <p><strong>About <code>next export</code>:</strong> older tutorials (and older <code>package.json</code> scripts) tell you to run <code>next build &amp;&amp; next export</code>. In current Next.js versions the standalone export command has been removed — the build <em>is</em> the export when <code>output: 'export'</code> is set. If your build script still calls <code>next export</code>, delete that half; it's the first thing that breaks.</p>
+  <p>One scope check before you go further: export only works for front-end-only apps. Anything that needs a server at request time — a database, logins, per-request data — cannot be exported, and no config will change that. The blockers below are the fixable kind.</p>
+
+  <h2>Blocker 1 — Dynamic routes with no generateStaticParams</h2>
+  <p>A route like <code>app/blog/[slug]/page.tsx</code> works on a server because the slug arrives with the request. An export has no requests — Next.js must prerender every page at build time, so it needs the complete list of slugs up front. Without it, the build fails on that route. Supply the list:</p>
+  <pre><code>// app/blog/[slug]/page.tsx
+export async function generateStaticParams() {
+  const posts = await getAllPosts() // your data source, read at build time
+  return posts.map((post) => ({ slug: post.slug }))
+}</code></pre>
+  <p>The same applies to every dynamic segment in the route — nested segments each need their params covered. And if the set of pages genuinely can't be known at build time (user-generated content created after deploy, say), that route can't be exported; it needs a server.</p>
+
+  <h2>Blocker 2 — The image optimization error</h2>
+  <pre><code>Error: Image Optimization using the default loader is not compatible with export.
+Possible solutions:
+  - Use `next start` to run a server, which includes the Image Optimization API.
+  - Configure `images.unoptimized = true` in `next.config.js` to disable the Image Optimization API.</code></pre>
+  <p>The <code>&lt;Image&gt;</code> component's default loader resizes images on demand, which needs a server. For an export, turn optimization off and serve images as they are:</p>
+  <pre><code>const nextConfig = {
+  output: 'export',
+  images: { unoptimized: true },
+}</code></pre>
+  <p>(The alternative is a custom loader pointing at an image CDN — worth it for image-heavy sites, overkill for most small projects.)</p>
+
+  <h2>Blocker 3 — Server-only features hiding in the app</h2>
+  <p>The build will also refuse, route by route, when it meets things that only exist at request time:</p>
+  <ul>
+    <li><strong><code>headers()</code> and <code>cookies()</code></strong> — there is no request during export. Read what you need at build time instead.</li>
+    <li><strong>Server actions and dynamic route handlers</strong> — a route handler must be fully static (a plain GET that doesn't depend on the request) or it blocks the export.</li>
+    <li><strong><code>useSearchParams()</code> without a Suspense boundary</strong> — this one fails the prerender with a "should be wrapped in a suspense boundary" error. Wrap the component that reads the search params in <code>&lt;Suspense&gt;</code>.</li>
+    <li><strong><code>export const dynamic = 'force-dynamic'</code></strong> anywhere — it directly contradicts a static export; remove it.</li>
+  </ul>
+  <p>Fix these by moving the work to build time — fetch the data in the component or in <code>generateStaticParams</code>, bake the result into the page.</p>
+
+  <h2>Step 2 — trailingSlash: decide before you deploy</h2>
+  <p>This setting changes the shape of the output, and it matters on plain static hosts:</p>
+  <ul>
+    <li><strong>Default (no trailingSlash):</strong> the about page is emitted as <code>out/about.html</code>, served at <code>/about</code>. Some basic hosts handle the extensionless URL fine; others redirect or 404.</li>
+    <li><strong><code>trailingSlash: true</code>:</strong> every route becomes a folder — <code>out/about/index.html</code>, served at <code>/about/</code>. This is the layout every static host since forever understands, and the safer choice when you're deploying the folder somewhere simple.</li>
+  </ul>
+  <pre><code>const nextConfig = {
+  output: 'export',
+  trailingSlash: true,
+  images: { unoptimized: true },
+}</code></pre>
+  <p>Pick deliberately: switching later changes every URL on the site.</p>
+
+  <h2>Step 3 — Verify the export before deploying it</h2>
+  <p>Two checks, in order:</p>
+  <ul>
+    <li><strong>The artifact exists:</strong> <code>out/index.html</code> is really there. A build that exits 0 without producing <code>out/</code> is not an export — this is the same artifact gate we apply to every ship.</li>
+    <li><strong>The folder works standalone:</strong> serve it with any static server (<code>npx serve out</code>) and click through the routes, including a dynamic one. If it works from the folder, it works on the host; if it only works under <code>next start</code>, something server-shaped is still hiding in it.</li>
+  </ul>
+  <p>From here, deployment is just publishing the <code>out/</code> folder — the end-to-end sequence is in our <a href="deploy-from-github.html">deploy-from-GitHub guide</a>, and the route options are compared in <a href="get-a-shareable-link-for-your-app.html">how to get a shareable link for your app</a>.</p>
+
+  <h2>The honest shortcut</h2>
+  <p>Full disclosure: this exact repair — spotting the missing <code>output: 'export'</code>, clearing the export blockers, and verifying a real <code>out/index.html</code> — is one of the standard fixes in a <a href="../index.html">BranchToBrowser</a> ship. If you'd rather hand it over: send a public GitHub repo (Vite, React, or static Next.js), and for <strong>$19 flat</strong> we fix the build, verify the artifact, and guide the deploy into your own hosting account so you get a live link that's yours to keep. Every repo gets a manual eligibility review <em>before</em> payment — repos with databases, auth, or secrets are rejected up front and never charged — and if an eligible repo can't ship after 3 repair attempts, the refund is automatic and in full. <a href="../index.html#checker">Run the 20-second fit check</a> to see if your repo qualifies. More guides: <a href="index.html">all deploy guides</a>.</p>
+</main>
+<footer class="site-footer">
+  <a href="../index.html">Home</a> · <a href="index.html">All guides</a> · <a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="../refund.html">Refunds</a> · <a href="../hosting.html">Hosting &amp; ownership</a>
+</footer>
+</body>
+</html>
