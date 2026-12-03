@@ -1,8 +1,8 @@
-# BranchToBrowser — Launch Site
+# BranchToBrowser
 
-Plain static launch site for BranchToBrowser: $19 flat, paste a public GitHub repo (Vite / React / static Next.js, front end only), get back a live link + README + project page. DB / auth / private / secret-dependent repos are rejected **before** checkout. Auto-refund if an eligible paid job can't ship after 3 attempts.
+BranchToBrowser (https://branchtobrowser.com) is a $19 flat service that ships a public GitHub repo to a live website: paste a Vite, React, or static Next.js repo and get back a verified live link, a clean README, and a patch summary. Repos that need a database, auth, or secrets are rejected **before** checkout; if an eligible repo can't ship after 3 repair attempts, the refund is automatic.
 
-This folder is deploy-ready for Vercel as a static project. **No build step. No live checkout is embedded** — a payment link is sent manually only after eligibility passes.
+This repository contains the BranchToBrowser website — a plain static site (HTML/CSS/JS, no build step), deployed to Vercel from the `main` branch. **No live checkout is embedded** — a payment link is sent manually only after eligibility passes.
 
 ## Files
 
