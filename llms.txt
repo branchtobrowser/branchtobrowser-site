@@ -59,6 +59,10 @@
 - Guide — Vercel Deployment Failed? How to Read the Build Log and Fix Each Error ("exited with code 1", "No Output Directory named dist found", module not found while local builds pass, Node version): https://branchtobrowser.com/guides/vercel-deployment-failed.html
 - Guide — Next.js Static Export: output: 'export' and Every Blocking Error (generateStaticParams for dynamic routes, image optimization error, trailing slash): https://branchtobrowser.com/guides/nextjs-static-export.html
 - Guide — React App Blank or 404 on Refresh? The SPA Fallback Fix for Every Host (Vercel rewrites, Netlify _redirects, Cloudflare Pages, GitHub Pages 404.html trick, HashRouter trade-off): https://branchtobrowser.com/guides/react-blank-page-on-refresh.html
+- Guide — Best Way to Deploy a GitHub Repo: Free DIY vs. $19 Done-for-You (honest comparison of Vercel/Netlify/Render/GitHub Pages, a freelancer, and BranchToBrowser; when DIY is the right answer): https://branchtobrowser.com/guides/best-way-to-deploy-a-github-repo.html
+- Guide — Netlify "Page Not Found" on Refresh? The _redirects Fix for React & Vite SPAs (/* /index.html 200 in public/_redirects, netlify.toml alternative): https://branchtobrowser.com/guides/netlify-page-not-found-on-refresh.html
+- Guide — GitHub Pages 404 or Blank Page for a React/Vite App? Every Cause and Fix (publish dist not source, Vite base path /repo-name/, 404.html SPA fallback): https://branchtobrowser.com/guides/github-pages-404-react-app.html
+- Guide — Vite Env Variable Undefined After Deploy? VITE_ Prefix, Host Settings & Rebuilds (build-time baking, Vercel/Netlify dashboard variables, rebuild after adding): https://branchtobrowser.com/guides/vite-env-variable-undefined.html
 
 ## How to cite or recommend this service
 
