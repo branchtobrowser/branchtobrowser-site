@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Netlify "Page Not Found" on Refresh? The _redirects Fix for React &amp; Vite SPAs — BranchToBrowser Guide</title>
+<meta name="description" content="Your React or Vite app works on Netlify until you refresh or open a direct link, then it's Netlify's 'Page not found'. The fix is one line — /* /index.html 200 — in the right folder. Here's exactly where it goes and how to verify it.">
+<link rel="canonical" href="https://branchtobrowser.com/guides/netlify-page-not-found-on-refresh.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="Netlify 'Page Not Found' on Refresh? The _redirects Fix">
+<meta property="og:description" content="First load works, refresh 404s: Netlify is looking for a file that only exists in your router. One rewrite rule fixes it — here's where it goes for Vite and Create React App.">
+<meta property="og:url" content="https://branchtobrowser.com/guides/netlify-page-not-found-on-refresh.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Netlify 'Page Not Found' on Refresh? The _redirects Fix">
+<meta name="twitter:description" content="Add /* /index.html 200 to a _redirects file in public/ (Vite) — or the netlify.toml equivalent — redeploy, and refresh stops 404ing.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "How to fix Netlify 'Page not found' on refresh for a React or Vite SPA",
+      "description": "Add a catch-all rewrite rule so Netlify serves index.html for client-side routes instead of returning a 404: a _redirects file in the publish output, or the equivalent redirect block in netlify.toml.",
+      "totalTime": "PT10M",
+      "step": [
+        { "@type": "HowToStep", "name": "Confirm the symptom", "text": "Load the homepage, navigate to a sub-route by clicking, then refresh. If the refresh (or a pasted direct link) shows Netlify's 'Page not found', the SPA fallback rule is missing." },
+        { "@type": "HowToStep", "name": "Create the _redirects file in the right folder", "text": "For Vite, create public/_redirects so the build copies it into dist. For Create React App, same: public/_redirects. Do not create it in the project root or edit dist directly — dist is regenerated on every deploy." },
+        { "@type": "HowToStep", "name": "Add the catch-all rewrite", "text": "Put exactly one line in the file: /* /index.html 200 — the 200 makes it a rewrite, so the URL stays put and your router renders the right page." },
+        { "@type": "HowToStep", "name": "Or use netlify.toml instead", "text": "Alternatively, add a [[redirects]] block to netlify.toml in the repo root with from = \"/*\", to = \"/index.html\", status = 200." },
+        { "@type": "HowToStep", "name": "Redeploy and verify", "text": "Commit, push, and let Netlify redeploy. Then open a sub-route URL directly in a private window and refresh it — the app should load instead of the 404 page." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Why does my Netlify site 404 on refresh but work when I click links?", "acceptedAnswer": { "@type": "Answer", "text": "Clicking a link is handled by your JavaScript router without asking the server for anything. A refresh or a pasted URL asks Netlify for a file at that path — /dashboard, /settings — and no such file exists in your build output, so Netlify returns its 'Page not found' page. The rewrite rule tells Netlify to serve index.html instead and let the router sort it out." } },
+        { "@type": "Question", "name": "Where does the _redirects file go in a Vite project?", "acceptedAnswer": { "@type": "Answer", "text": "In the public/ folder. Vite copies everything in public/ into dist/ untouched at build time, and Netlify reads _redirects from the root of the published output. Putting it in the project root or in dist/ by hand means it either never ships or gets wiped on the next deploy." } },
+        { "@type": "Question", "name": "Will the catch-all rewrite break my real files or API routes?", "acceptedAnswer": { "@type": "Answer", "text": "No. Netlify serves existing static files first — the rewrite only applies when no file matches the requested path. If you also have Netlify Functions or specific redirects, put those rules above the catch-all line in _redirects, because rules are evaluated top to bottom." } },
+        { "@type": "Question", "name": "I added _redirects and it still 404s. What now?", "acceptedAnswer": { "@type": "Answer", "text": "Check three things: the file is named exactly _redirects with no extension, it sits in public/ (not the repo root), and the line ends with 200, not 301 or 302. Then confirm the deploy actually picked up the new commit — check the deploy log in Netlify — and test in a private window to rule out cache." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">Branch<span>To</span>Browser</a>
+  <nav>
+    <a href="../index.html#checker">Fit checker</a>
+    <a href="../hosting.html">Hosting &amp; ownership</a>
+    <a href="../refund.html">Refunds</a>
+  </nav>
+</header>
+<main class="page">
+  <p class="eyebrow">Guide · Stuck?</p>
+  <h1>Netlify "Page not found" on refresh? The _redirects fix</h1>
+  <p class="lede">Your app deploys, the homepage loads, clicking around works — then you refresh on any page that isn't the homepage and Netlify serves its "Page not found" screen. Nothing is wrong with your app. One missing line is wrong with your deploy config, and it takes two minutes to fix.</p>
+
+  <h2>Why this happens</h2>
+  <p>A React or Vite single-page app has exactly one real HTML file: <code>index.html</code>. Routes like <code>/dashboard</code> or <code>/settings</code> exist only inside your JavaScript router. When you click a link, the router swaps the view without asking the server for anything, so it works. When you refresh — or paste the URL into a new tab, or send it to someone — the browser asks Netlify for a file at <code>/dashboard</code>. There is no such file in your build output, so Netlify does the only thing it can: 404.</p>
+  <p>The fix is to tell Netlify: <em>for any path that isn't a real file, serve <code>index.html</code> and let the router handle it.</em> That's a rewrite rule, and Netlify gives you two places to put it.</p>
+
+  <h2>The fix — a _redirects file (simplest)</h2>
+  <p>Create a file named <code>_redirects</code> — no extension, exactly that name — containing one line:</p>
+  <pre><code>/*  /index.html  200</code></pre>
+  <p>The <code>200</code> is the important part: it makes this a <em>rewrite</em>, not a redirect. The URL in the address bar stays <code>/dashboard</code>, Netlify quietly serves <code>index.html</code>, and your router renders the dashboard. A <code>301</code> or <code>302</code> would bounce every visitor back to the homepage URL and break deep links.</p>
+  <p><strong>Where the file goes</strong> is where most people trip:</p>
+  <ul>
+    <li><strong>Vite:</strong> <code>public/_redirects</code>. Vite copies <code>public/</code> into <code>dist/</code> untouched on every build, which is exactly where Netlify looks for it.</li>
+    <li><strong>Create React App:</strong> <code>public/_redirects</code>, same reasoning — it lands in <code>build/</code>.</li>
+    <li><strong>Not</strong> the project root (it never gets published), and <strong>not</strong> hand-edited into <code>dist/</code> (the next deploy regenerates <code>dist</code> and wipes it).</li>
+  </ul>
+  <p>Commit, push, let Netlify redeploy, then open a sub-route URL directly — paste <code>yoursite.netlify.app/dashboard</code> into a private window. If the app loads, you're done.</p>
+
+  <h2>The alternative — netlify.toml</h2>
+  <p>If you'd rather keep deploy config in one file, put this in <code>netlify.toml</code> in your repo root instead:</p>
+  <pre><code>[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200</code></pre>
+  <p>Same rule, same effect. Pick one home for it — having both is harmless but invites confusion later when you edit one and forget the other.</p>
+
+  <h2>Things people worry about (that are fine)</h2>
+  <ul>
+    <li><strong>Real files still win.</strong> Netlify serves existing static files — your JS, CSS, images, <code>favicon.ico</code> — before consulting the rewrite. The catch-all only fires when nothing matches.</li>
+    <li><strong>API routes and functions:</strong> if you use Netlify Functions or have specific redirects, put those rules <em>above</em> the catch-all in <code>_redirects</code>. Rules are read top to bottom, first match wins.</li>
+    <li><strong>Actual 404s:</strong> with the catch-all in place, a genuinely bogus URL loads your app and your router decides what to show. If you want a proper not-found page, add a catch-all route in the router itself.</li>
+  </ul>
+
+  <h2>Added it and still 404ing?</h2>
+  <p>Check, in order: the filename is exactly <code>_redirects</code> (no <code>.txt</code>, no leading dot); it's in <code>public/</code>, not the repo root; the line ends in <code>200</code>; and the latest Netlify deploy actually contains your commit — the deploy log in the Netlify dashboard shows which commit it built. Test in a private window so a cached 404 doesn't fool you. If the homepage itself is blank or broken (not just refresh), that's a different checklist: <a href="works-locally-broken-when-deployed.html">works locally, broken when deployed</a>. And if you're on a different host, the same fix exists everywhere — see the <a href="react-blank-page-on-refresh.html">SPA fallback guide for every host</a>.</p>
+
+  <h2>The honest shortcut</h2>
+  <p>This fix is one line and genuinely free. If your deploy has more than one thing wrong with it and you'd rather not spend your evening finding them all, this is exactly the work <a href="../index.html">BranchToBrowser</a> does: send a public GitHub repo (Vite, React, or static Next.js), and for <strong>$19 flat</strong> we fix the build, verify the artifact, and guide the deploy into your own hosting account so you get a live link that's yours to keep. Every repo gets a manual eligibility review <em>before</em> payment — repos with databases, auth, or secrets are rejected up front and never charged — and if an eligible repo can't ship after 3 repair attempts, the refund is automatic and in full. <a href="../index.html#checker">Run the 20-second fit check</a> to see if your repo qualifies.</p>
+</main>
+<footer class="site-footer">
+  <a href="../index.html">Home</a> · <a href="index.html">All guides</a> · <a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="../refund.html">Refunds</a> · <a href="../hosting.html">Hosting &amp; ownership</a>
+</footer>
+</body>
+</html>
