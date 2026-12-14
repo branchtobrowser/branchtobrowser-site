@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vite Env Variable Undefined After Deploy? VITE_ Prefix, Host Settings &amp; Rebuilds — BranchToBrowser Guide</title>
+<meta name="description" content="import.meta.env.VITE_API_URL works locally but is undefined on Vercel or Netlify. The causes: a missing VITE_ prefix, variables never set in the host dashboard, no rebuild after adding them, and build-time vs runtime confusion. Fix each one.">
+<link rel="canonical" href="https://branchtobrowser.com/guides/vite-env-variable-undefined.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="Vite Env Variable Undefined After Deploy? Every Cause and Fix">
+<meta property="og:description" content="Works in dev, undefined in production: check the VITE_ prefix, the host dashboard, and whether you rebuilt after adding the variable.">
+<meta property="og:url" content="https://branchtobrowser.com/guides/vite-env-variable-undefined.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vite Env Variable Undefined After Deploy? Every Cause and Fix">
+<meta name="twitter:description" content="Vite bakes env vars into the bundle at build time. If the host didn't have the variable when it built, the deployed app never will.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "How to fix Vite environment variables that are undefined after deploy",
+      "description": "Check the VITE_ prefix, set the variable in the host dashboard (Vercel or Netlify) for the production environment, and trigger a fresh build, because Vite bakes env values into the bundle at build time.",
+      "totalTime": "PT15M",
+      "step": [
+        { "@type": "HowToStep", "name": "Check the VITE_ prefix", "text": "Vite only exposes variables whose names start with VITE_ to client code. Rename API_URL to VITE_API_URL in both your .env file and your code (import.meta.env.VITE_API_URL)." },
+        { "@type": "HowToStep", "name": "Set the variable in the host dashboard", "text": "Your local .env file is not deployed. Add the variable in Vercel (Project → Settings → Environment Variables) or Netlify (Site configuration → Environment variables), scoped to Production." },
+        { "@type": "HowToStep", "name": "Trigger a fresh build", "text": "Vite substitutes env values at build time, so adding a variable changes nothing until the site rebuilds. Redeploy (push a commit or use the host's redeploy button, without build cache if offered)." },
+        { "@type": "HowToStep", "name": "Verify in the deployed bundle", "text": "Load the live site and check the value in the browser console or network requests. If it is still undefined, confirm the variable name in the dashboard matches the code character for character." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Why is import.meta.env.VITE_API_URL undefined in production but fine locally?", "acceptedAnswer": { "@type": "Answer", "text": "Locally, Vite reads your .env file. In production, the host builds the project on its own machine, where your .env file doesn't exist — the variable has to be set in the host's dashboard so it's present during that build. Vite bakes the value into the JavaScript bundle at build time; there is no runtime lookup to fall back on." } },
+        { "@type": "Question", "name": "I added the variable in Vercel/Netlify and it's still undefined. Why?", "acceptedAnswer": { "@type": "Answer", "text": "Almost always because the site hasn't rebuilt since you added it, or the variable was scoped to Preview/Development instead of Production. Trigger a fresh production deploy after adding the variable, and check the environment scope in the dashboard." } },
+        { "@type": "Question", "name": "Should I commit my .env file to GitHub so the host can read it?", "acceptedAnswer": { "@type": "Answer", "text": "No. Anything with a VITE_ prefix is embedded in the public JavaScript bundle for every visitor to read, and committing .env puts values in your repo history permanently. Set variables in the host dashboard instead, keep .env in .gitignore, and never put a real secret behind a VITE_ prefix — secrets belong on a server, not in a browser bundle." } },
+        { "@type": "Question", "name": "Why doesn't process.env work in my Vite app?", "acceptedAnswer": { "@type": "Answer", "text": "process.env is a Node/Create React App convention. Vite exposes env variables through import.meta.env, and only those prefixed with VITE_. Code copied from a CRA or Next.js tutorial often reads process.env.REACT_APP_... or process.env.NEXT_PUBLIC_..., which Vite leaves undefined." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">Branch<span>To</span>Browser</a>
+  <nav>
+    <a href="../index.html#checker">Fit checker</a>
+    <a href="../hosting.html">Hosting &amp; ownership</a>
+    <a href="../refund.html">Refunds</a>
+  </nav>
+</header>
+<main class="page">
+  <p class="eyebrow">Guide · Stuck?</p>
+  <h1>Vite env variable undefined after deploy?</h1>
+  <p class="lede"><code>import.meta.env.VITE_API_URL</code> works perfectly on your machine, then the deployed site acts like the variable doesn't exist — API calls go to <code>undefined/...</code>, features silently turn off. This is one of the most common deploy surprises, and it has four causes. Work through them in order.</p>
+
+  <h2>The one idea that explains all of it</h2>
+  <p>Vite environment variables are <strong>build-time, not runtime</strong>. When the build runs, Vite finds <code>import.meta.env.VITE_API_URL</code> in your code and replaces it with the literal string value, baked into the JavaScript bundle. There is no lookup when a visitor loads the page — whatever the value was on the machine that ran the build is the value forever, until the next build.</p>
+  <p>Locally, that machine is yours and it reads your <code>.env</code> file. In production, the build runs on Vercel's or Netlify's machine, where your <code>.env</code> file does not exist. Every cause below is a variation on that gap.</p>
+
+  <h2>Cause 1 — The variable is missing the VITE_ prefix</h2>
+  <p>Vite only exposes variables whose names start with <code>VITE_</code> to browser code. This is a safety feature: it stops you accidentally shipping server-side secrets to every visitor. So this silently does nothing:</p>
+  <pre><code># .env — will NOT be exposed
+API_URL=https://api.example.com
+
+// code
+import.meta.env.API_URL   // undefined, always</code></pre>
+  <p>Rename it in both places:</p>
+  <pre><code># .env
+VITE_API_URL=https://api.example.com
+
+// code
+import.meta.env.VITE_API_URL</code></pre>
+  <p>Related trap: code copied from a Create React App or Next.js tutorial reads <code>process.env.REACT_APP_API_URL</code> or <code>process.env.NEXT_PUBLIC_API_URL</code>. Vite doesn't define <code>process.env</code> for your variables at all — convert those reads to <code>import.meta.env.VITE_...</code>.</p>
+
+  <h2>Cause 2 — The variable was never set on the host</h2>
+  <p>Your <code>.env</code> file is (correctly) in <code>.gitignore</code>, so it never reaches GitHub, so the host's build machine has never seen it. You have to declare the variable in the host's dashboard:</p>
+  <ul>
+    <li><strong>Vercel:</strong> your project → Settings → Environment Variables → add <code>VITE_API_URL</code> and its value, with the <strong>Production</strong> environment checked.</li>
+    <li><strong>Netlify:</strong> your site → Site configuration → Environment variables → add the key and value, scoped to production deploys (or all scopes).</li>
+  </ul>
+  <p>Match the name character for character, including the prefix — <code>VITE_API_URL</code> in the dashboard and <code>VITE_API_URL</code> in the code. A dashboard entry named <code>API_URL</code> will not be exposed no matter what your code reads.</p>
+
+  <h2>Cause 3 — You added it, but the site never rebuilt</h2>
+  <p>Because the value is baked in at build time, adding the variable to the dashboard changes nothing for the already-deployed bundle. You must trigger a fresh production build <em>after</em> adding it: push a commit, or use the host's redeploy button (on Vercel, uncheck "use existing Build Cache" if you're offered the choice). This is the step that makes people conclude the dashboard "didn't work" — it worked, the old bundle just never got replaced.</p>
+  <p>The same logic applies when you <em>change</em> a value: edit, then redeploy. And if the variable works on preview deployments but not production (or the reverse), check the environment scope — it's easy to add a variable to Preview only.</p>
+
+  <h2>Cause 4 — The value isn't what you think it is</h2>
+  <p>Smaller traps, worth a thirty-second check:</p>
+  <ul>
+    <li><strong>Quotes:</strong> <code>VITE_API_URL="https://..."</code> in a dashboard field usually keeps the quote characters as part of the value. Dashboard fields want the raw value, no quotes.</li>
+    <li><strong>Whitespace:</strong> a trailing space or newline pasted into the value breaks URLs in ways that look like other bugs.</li>
+    <li><strong>.env.local vs .env:</strong> locally, <code>.env.local</code> overrides <code>.env</code>. If dev and production disagree, check you copied the value you actually meant.</li>
+    <li><strong>Restart the dev server</strong> after editing <code>.env</code> locally — Vite reads env files at startup, so a running dev server keeps serving the old values and can send you debugging the wrong thing.</li>
+  </ul>
+
+  <h2>A warning worth more than the fix</h2>
+  <p>Anything behind a <code>VITE_</code> prefix is <strong>public</strong>. It's printed in the JavaScript bundle that every visitor downloads — open DevTools and read it. That's fine for an API base URL or a public analytics key. It is not fine for a private API secret, a database password, or anything you'd mind a stranger using. Those belong on a server that your front end calls, never in the bundle. And never fix this problem by committing your <code>.env</code> file to GitHub: the values land in repo history permanently, and the dashboard route above takes two minutes.</p>
+
+  <h2>Still undefined?</h2>
+  <p>Verify against the deployed bundle, not your assumptions: load the live site, open the console, and check what the value actually is at runtime. If it's still <code>undefined</code> after a fresh build with the variable set for Production, compare names once more — dashboard vs. code, letter by letter. If the whole deployed site is misbehaving and not just the variable, run the broader checklist: <a href="works-locally-broken-when-deployed.html">works locally, broken when deployed</a>.</p>
+
+  <h2>The honest shortcut</h2>
+  <p>Every fix above is free and most take minutes. If your deploy has this stacked on top of build errors and you'd rather hand the whole thing over, this is exactly the work <a href="../index.html">BranchToBrowser</a> does: send a public GitHub repo (Vite, React, or static Next.js), and for <strong>$19 flat</strong> we fix the build, verify the artifact, and guide the deploy into your own hosting account so you get a live link that's yours to keep. Every repo gets a manual eligibility review <em>before</em> payment — repos with databases, auth, or secrets are rejected up front and never charged — and if an eligible repo can't ship after 3 repair attempts, the refund is automatic and in full. <a href="../index.html#checker">Run the 20-second fit check</a> to see if your repo qualifies.</p>
+</main>
+<footer class="site-footer">
+  <a href="../index.html">Home</a> · <a href="index.html">All guides</a> · <a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="../refund.html">Refunds</a> · <a href="../hosting.html">Hosting &amp; ownership</a>
+</footer>
+</body>
+</html>
