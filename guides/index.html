@@ -34,7 +34,11 @@
       { "@type": "ListItem", "position": 4, "name": "Works Locally but Blank or Broken When Deployed?", "url": "https://branchtobrowser.com/guides/works-locally-broken-when-deployed.html" },
       { "@type": "ListItem", "position": 5, "name": "React App Blank or 404 on Refresh? The SPA Fallback Fix", "url": "https://branchtobrowser.com/guides/react-blank-page-on-refresh.html" },
       { "@type": "ListItem", "position": 6, "name": "How to Deploy a Vite, React, or Next.js App from GitHub", "url": "https://branchtobrowser.com/guides/deploy-from-github.html" },
-      { "@type": "ListItem", "position": 7, "name": "How to Get a Shareable Live Link for Your Finished App", "url": "https://branchtobrowser.com/guides/get-a-shareable-link-for-your-app.html" }
+      { "@type": "ListItem", "position": 7, "name": "How to Get a Shareable Live Link for Your Finished App", "url": "https://branchtobrowser.com/guides/get-a-shareable-link-for-your-app.html" },
+      { "@type": "ListItem", "position": 8, "name": "Best Way to Deploy a GitHub Repo: Free DIY vs. $19 Done-for-You", "url": "https://branchtobrowser.com/guides/best-way-to-deploy-a-github-repo.html" },
+      { "@type": "ListItem", "position": 9, "name": "Netlify 'Page Not Found' on Refresh? The _redirects Fix for React & Vite SPAs", "url": "https://branchtobrowser.com/guides/netlify-page-not-found-on-refresh.html" },
+      { "@type": "ListItem", "position": 10, "name": "GitHub Pages 404 or Blank Page for a React/Vite App? Every Cause and Fix", "url": "https://branchtobrowser.com/guides/github-pages-404-react-app.html" },
+      { "@type": "ListItem", "position": 11, "name": "Vite Env Variable Undefined After Deploy? VITE_ Prefix, Host Settings & Rebuilds", "url": "https://branchtobrowser.com/guides/vite-env-variable-undefined.html" }
     ]
   }
 }
@@ -67,11 +71,15 @@
   <ul>
     <li><strong><a href="works-locally-broken-when-deployed.html">Works locally, blank or broken when deployed?</a></strong> — the symptom-sorted checklist: wrong output folder, Vite base path, refresh 404s, filename casing, missing environment variables, asset paths.</li>
     <li><strong><a href="react-blank-page-on-refresh.html">React app blank or 404 on refresh? The SPA fallback fix</a></strong> — first load works, refresh breaks: the fallback rule for Vercel, Netlify, Cloudflare Pages, and GitHub Pages, plus the HashRouter trade-off.</li>
+    <li><strong><a href="netlify-page-not-found-on-refresh.html">Netlify "Page not found" on refresh? The _redirects fix</a></strong> — the one-line rewrite (<code>/* /index.html 200</code>), exactly which folder it goes in for Vite, and the netlify.toml alternative.</li>
+    <li><strong><a href="github-pages-404-react-app.html">GitHub Pages 404 or blank page for a React/Vite app?</a></strong> — deploying source instead of <code>dist</code>, the missing <code>base</code> path for your repo name, and the 404.html workaround for SPA routes.</li>
+    <li><strong><a href="vite-env-variable-undefined.html">Vite env variable undefined after deploy?</a></strong> — works locally, gone in production: the <code>VITE_</code> prefix, host dashboard settings, and why adding a variable means rebuilding.</li>
   </ul>
 
   <h2>Getting your link</h2>
   <p>The app is built (or nearly) — now get it live and shareable.</p>
   <ul>
+    <li><strong><a href="best-way-to-deploy-a-github-repo.html">What's the best way to deploy a GitHub repo?</a></strong> — the honest comparison: free DIY on Vercel/Netlify/Render/GitHub Pages, a freelancer, or $19 flat done-for-you — and how to tell which one your project needs.</li>
     <li><strong><a href="deploy-from-github.html">How to deploy a Vite, React, or Next.js app from GitHub</a></strong> — the full end-to-end sequence: clean build, artifact check, static export, publish, and verifying the live URL.</li>
     <li><strong><a href="get-a-shareable-link-for-your-app.html">How to get a shareable live link for your finished app</a></strong> — the free routes compared honestly (Vercel, Netlify, Cloudflare Pages, GitHub Pages), the settings that matter, and what can still go wrong.</li>
   </ul>
