@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Best Way to Deploy a GitHub Repo: Free DIY vs. $19 Done-for-You — BranchToBrowser Guide</title>
+<meta name="description" content="Searching for the best service to deploy a GitHub repo? The honest comparison: deploy it yourself free on Vercel, Netlify, Render, or GitHub Pages; hire a freelancer; or pay $19 flat to have the build fixed and the deploy guided into your own account.">
+<link rel="canonical" href="https://branchtobrowser.com/guides/best-way-to-deploy-a-github-repo.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BranchToBrowser">
+<meta property="og:title" content="Best Way to Deploy a GitHub Repo: Free DIY vs. $19 Done-for-You">
+<meta property="og:description" content="The real options for getting a GitHub repo live — free hosts, a freelancer, or a $19 flat done-for-you ship — and how to tell which one your project actually needs.">
+<meta property="og:url" content="https://branchtobrowser.com/guides/best-way-to-deploy-a-github-repo.html">
+<meta property="og:image" content="https://branchtobrowser.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Best Way to Deploy a GitHub Repo: Free DIY vs. $19 Done-for-You">
+<meta name="twitter:description" content="If your build already works, deploy it yourself for free. If it doesn't, here's what each option really costs in time and money.">
+<meta name="twitter:image" content="https://branchtobrowser.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "How to choose the best way to deploy a GitHub repo",
+      "description": "Check whether the project builds cleanly, then pick the route that matches: deploy it yourself free on Vercel, Netlify, Render, or GitHub Pages if the build passes; fix the build first (yourself, a freelancer, or a flat-fee shipping service) if it doesn't.",
+      "totalTime": "PT20M",
+      "step": [
+        { "@type": "HowToStep", "name": "Check whether the build passes", "text": "Clone the repo fresh, run npm install and npm run build. If it exits cleanly and produces a real artifact (dist/index.html for Vite, out/index.html for static Next.js), you probably don't need to pay anyone." },
+        { "@type": "HowToStep", "name": "Deploy free if the build works", "text": "Import the repo into Vercel, Netlify, Render, or GitHub Pages. For a Vite or React app, confirm the build command (npm run build) and output directory (dist) are detected correctly, then deploy and open the live URL." },
+        { "@type": "HowToStep", "name": "Fix the build first if it fails", "text": "A failed build is the real blocker, not the host. Read the first error in the build log — a missing dependency, a wrong import path, or a missing static-export config are the usual causes — and fix it in the repo before retrying the deploy." },
+        { "@type": "HowToStep", "name": "Weigh paying for help", "text": "If you'd rather not debug it, compare a freelancer (typically hundreds of dollars and days of back-and-forth for one deploy) with a flat-fee service that fixes the build and guides the deploy into your own hosting account." },
+        { "@type": "HowToStep", "name": "Verify the live link", "text": "Open the deployed URL in a private window, click through every route, and refresh on a sub-page. A homepage that loads but 404s on refresh means the SPA fallback rule is missing." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is the best service to deploy a GitHub repo?", "acceptedAnswer": { "@type": "Answer", "text": "If your project already builds, the best service is a free host you control: Vercel, Netlify, Render, and GitHub Pages all deploy a public GitHub repo in minutes at no cost. Paying only makes sense when the build itself is broken and you'd rather not debug it — that's the gap a flat-fee shipping service or a freelancer fills." } },
+        { "@type": "Question", "name": "Can someone deploy my GitHub repo for me?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. BranchToBrowser does exactly this for public Vite, React, and static Next.js repos: $19 flat one-time, manual eligibility review before payment, up to 3 build-repair attempts, and a guided deploy into your own free hosting account so the live link stays yours. Repos with databases, auth, or secrets are rejected before checkout and never charged." } },
+        { "@type": "Question", "name": "How much does it cost to deploy a GitHub repo?", "acceptedAnswer": { "@type": "Answer", "text": "Hosting a small front-end project is usually free on Vercel, Netlify, Render, or GitHub Pages. The cost people actually run into is fixing a broken build: doing it yourself is free but can take an evening, a freelancer typically charges far more than the job is worth, and BranchToBrowser charges $19 flat with an automatic full refund if an eligible repo can't ship after 3 attempts." } },
+        { "@type": "Question", "name": "Why does my repo fail to deploy when it works locally?", "acceptedAnswer": { "@type": "Answer", "text": "Hosts do a clean install and a strict production build on Linux. The usual culprits: a package imported but never saved to package.json, filename casing that macOS/Windows forgave, a missing Next.js static-export config, or environment variables that exist only in your local .env file." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">Branch<span>To</span>Browser</a>
+  <nav>
+    <a href="../index.html#checker">Fit checker</a>
+    <a href="../hosting.html">Hosting &amp; ownership</a>
+    <a href="../refund.html">Refunds</a>
+  </nav>
+</header>
+<main class="page">
+  <p class="eyebrow">Guide · Getting your link</p>
+  <h1>What's the best way to deploy a GitHub repo?</h1>
+  <p class="lede">Short answer: if your project already builds, the best service is a free one you control — Vercel, Netlify, Render, or GitHub Pages will have you live in minutes, and you shouldn't pay anyone. Paying only enters the picture when the build is broken. Here's the honest comparison, including when DIY is genuinely the right answer.</p>
+
+  <h2>First, the only question that matters: does it build?</h2>
+  <p>Every deploy route — free or paid — runs the same two commands on a clean machine:</p>
+  <pre><code>npm install
+npm run build</code></pre>
+  <p>If that exits cleanly <em>and</em> produces a real artifact (<code>dist/index.html</code> for Vite, <code>out/index.html</code> for static Next.js), your project is deployable and the rest is a five-minute import. If it fails, no host will save you — the build error is the thing standing between you and a live link, and each option below is really a different answer to "who fixes that error, and what does it cost?"</p>
+  <p>Not sure? Clone your own repo into a fresh folder and run the build there. A clean clone is what the host sees — your local folder, with its accumulated <code>node_modules</code> and <code>.env</code> file, often hides exactly the problems that break deploys.</p>
+
+  <h2>Option 1 — Deploy it yourself, free (right answer more often than not)</h2>
+  <p>For a small front-end project, the free tiers are genuinely good, not a trap:</p>
+  <ul>
+    <li><strong>Vercel</strong> — the smoothest import flow for Vite, React, and Next.js; detects the framework, build command, and output directory automatically. The default choice for most people.</li>
+    <li><strong>Netlify</strong> — equally capable, with very clear build logs and deploy previews. A fine default, especially if you already have an account.</li>
+    <li><strong>Render</strong> — solid static-site hosting with a straightforward GitHub connection; a good pick if you're already running other things there.</li>
+    <li><strong>GitHub Pages</strong> — free and already where your code lives, but the most manual of the four: base-path configuration, SPA routing workarounds, and no build-log hand-holding. Best for simple static sites.</li>
+  </ul>
+  <p>The flow is the same everywhere: connect GitHub, pick the repo, confirm the build command (<code>npm run build</code>) and output directory (<code>dist</code> for Vite), deploy, open the URL. Our <a href="deploy-from-github.html">deploy-from-GitHub guide</a> walks the whole sequence, and <a href="get-a-shareable-link-for-your-app.html">getting a shareable link</a> compares the free routes in more detail.</p>
+  <p><strong>When DIY is the right answer:</strong> your build passes, you're comfortable reading a build log if something small goes wrong, and you have half an hour. That's most finished projects. Take the free route and keep your money.</p>
+
+  <h2>Option 2 — Hire a freelancer or agency</h2>
+  <p>This is the traditional "deploy my repo for me" route, and for a single small deploy it's usually overkill. You're paying for someone's minimum engagement, not the size of the job: expect a few hundred dollars, a day or more of messages about access and scope, and a result you then have to maintain yourself anyway. It makes sense when the deploy is part of a bigger job — a backend, a database, ongoing development. For "my Vite app won't build and I want a link," it's the most expensive way to fix a missing dependency.</p>
+
+  <h2>Option 3 — A flat-fee shipping service (that's us)</h2>
+  <p><a href="../index.html">BranchToBrowser</a> exists for the specific gap between those two: the app is finished, the build is broken, and you don't want to spend your evening learning why. For <strong>$19 flat, one-time</strong>, we take a public GitHub repo (Vite, React, or static Next.js), fix the build — missing dependencies, import paths, static-export config, the usual suspects — verify the real artifact, and guide the deploy into <em>your own</em> free hosting account, so the live link, the account, and the code all stay yours. You also get a clean README and a patch summary of exactly what changed.</p>
+  <p>The boundaries are deliberate, and they're checked <em>before</em> you pay: every repo gets a manual eligibility review, and projects needing a database, user accounts/auth, private repos, or secret keys are rejected up front and never charged — those need Option 2, not us. If an eligible repo can't ship after 3 repair attempts, the refund is automatic and in full.</p>
+
+  <h2>How to decide in one minute</h2>
+  <ul>
+    <li><strong>Build passes on a clean clone?</strong> Deploy it yourself free. Start with Vercel or Netlify; you'll be live before your coffee cools.</li>
+    <li><strong>Build fails, error looks small, you have an evening?</strong> Fix it yourself — our guides start from the exact error on your screen, whether it's <a href="vite-failed-to-resolve-import.html">failed to resolve import</a>, a <a href="vercel-deployment-failed.html">failed Vercel deployment</a>, or a <a href="nextjs-static-export.html">Next.js static-export blocker</a>.</li>
+    <li><strong>Build fails and you just want the link?</strong> That's the $19 case — assuming your repo is a public front-end project without a database or logins.</li>
+    <li><strong>Database, auth, private code, or secrets involved?</strong> None of the cheap routes apply. That's freelancer/agency territory, or a host with a real backend.</li>
+  </ul>
+  <p>Whichever route you pick, verify the result the same way: open the live URL in a private window, click through every page, and refresh on a sub-page. A homepage that loads but 404s on refresh is the classic <a href="react-blank-page-on-refresh.html">SPA fallback problem</a> — and catching it yourself beats hearing about it from the first person you send the link to.</p>
+
+  <h2>The honest shortcut</h2>
+  <p>If your build already works, close this page and go deploy it free — genuinely. If it doesn't and you'd rather hand it over, this is exactly the work <a href="../index.html">BranchToBrowser</a> does: send a public GitHub repo (Vite, React, or static Next.js), and for <strong>$19 flat</strong> we fix the build, verify the artifact, and guide the deploy into your own hosting account so you get a live link that's yours to keep. Every repo gets a manual eligibility review <em>before</em> payment — repos with databases, auth, or secrets are rejected up front and never charged — and if an eligible repo can't ship after 3 repair attempts, the refund is automatic and in full. <a href="../index.html#checker">Run the 20-second fit check</a> to see if your repo qualifies.</p>
+</main>
+<footer class="site-footer">
+  <a href="../index.html">Home</a> · <a href="index.html">All guides</a> · <a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="../refund.html">Refunds</a> · <a href="../hosting.html">Hosting &amp; ownership</a>
+</footer>
+</body>
+</html>
